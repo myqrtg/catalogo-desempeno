@@ -6,8 +6,8 @@ variables:
   APP_SOURCE_DIR: "."
   DEVOPS_REF: "feature/oracle-wallet-openshift"
   DEPLOY_VALUES_FILE: "deploy/values.yml"
-  CONFIG_EXPECTED_NAME: "catalogo-de-versiones-de-presupuesto"
-  PUBLIC_BASE_URL: "/app/presupuesto-publico/celula-04/"
+  CONFIG_EXPECTED_NAME: "catalogo-de-desempenio"
+  PUBLIC_BASE_URL: "/app/presupuesto-publico/celula-05/"
   BUILD_CONFIGURATION: "demo-release"
   GIT_CLEAN_FLAGS: "-ffdx -e .buildah-storage/ -e .buildah-run/"
 
