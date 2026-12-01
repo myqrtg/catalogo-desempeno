@@ -375,7 +375,20 @@ export class IndicadorDesempenoDetalleComponent {
   readonly numerador = signal('');
   readonly denominador = signal('');
   readonly formula = signal('');
-  readonly tipoFuente = signal('');
+  // Tipo de fuente de datos: casillas combinables (Registros Administrativos, INEI). El valor es la unión elegida.
+  readonly ordenTipoFuente = ['Registros Administrativos', 'INEI'];
+  readonly tipoFuenteSel = signal<Set<string>>(new Set());
+  readonly tipoFuente = computed(() => this.ordenTipoFuente.filter((o) => this.tipoFuenteSel().has(o)).join(', '));
+  tipoFuenteMarcado(opcion: string): boolean {
+    return this.tipoFuenteSel().has(opcion);
+  }
+  alternarTipoFuente(opcion: string, marcado: boolean): void {
+    this.tipoFuenteSel.update((s) => {
+      const next = new Set(s);
+      if (marcado) next.add(opcion); else next.delete(opcion);
+      return next;
+    });
+  }
   readonly fuenteDatos = signal('');
   readonly limitacion = signal('');
   readonly supuestos = signal('');
@@ -463,7 +476,6 @@ export class IndicadorDesempenoDetalleComponent {
   readonly opcUnidad = computed(() =>
     this.dimension() ? this.unidadesMedida.map((v) => ({ value: v, label: v })) : [],
   );
-  readonly opcTipoFuente = ['INEI', 'Registro administrativo', 'Encuesta', 'Censo', 'Estudio especializado'].map((v) => ({ value: v, label: v }));
   readonly opcPeriodicidad = ['Anual', 'Semestral', 'Trimestral'].map((v) => ({ value: v, label: v }));
   readonly opcNivelResponsable = ['Nacional', 'Regional'].map((v) => ({ value: v, label: v }));
   // Catálogos de la desagregación geográfica (departamentos, área y periodicidad numeradas).
@@ -711,7 +723,7 @@ export class IndicadorDesempenoDetalleComponent {
     this.numerador.set(ind.numerador);
     this.denominador.set(ind.denominador);
     this.formula.set(ind.formula);
-    this.tipoFuente.set(ind.tipoFuente);
+    this.tipoFuenteSel.set(new Set(this.ordenTipoFuente.filter((o) => new RegExp(`\\b${o}\\b`).test(ind.tipoFuente))));
     this.fuenteDatos.set(ind.fuenteDatos);
     this.limitacion.set(ind.limitacion);
     this.supuestos.set(ind.supuestos);
