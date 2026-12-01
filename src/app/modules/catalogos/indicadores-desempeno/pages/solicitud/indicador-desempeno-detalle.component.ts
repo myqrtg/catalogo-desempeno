@@ -471,7 +471,7 @@ export class IndicadorDesempenoDetalleComponent {
   ];
 
   // Unidades de medida: las mismas opciones para cualquier dimensión de desempeño.
-  private readonly unidadesMedida: string[] = ['Porcentaje', 'Tasa', 'Ratio', 'Índice'];
+  private readonly unidadesMedida: string[] = ['Porcentaje', 'Tasa', 'Índice'];
 
   readonly opcUnidad = computed(() =>
     this.dimension() ? this.unidadesMedida.map((v) => ({ value: v, label: v })) : [],
