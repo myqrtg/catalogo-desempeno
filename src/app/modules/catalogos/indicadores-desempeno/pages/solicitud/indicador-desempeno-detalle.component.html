@@ -141,9 +141,7 @@
   <div class="flex flex-col gap-siaf-md">
     <h3 class="m-0 mt-siaf-sm text-sm font-bold uppercase tracking-[0.02px] text-text">Desagregación geográfica de medición</h3>
 
-    <div class="grid gap-x-siaf-xl gap-y-siaf-md md:grid-cols-2">
-      <siaf-input label="Área geográfica" type="select" placeholder="Seleccione" [required]="true" [disabled]="bloqueado('desagregacion')" [options]="opcArea" [value]="desagArea()" (valueChange)="desagArea.set($any($event))" />
-    </div>
+    <siaf-input class="md:max-w-[520px]" label="Área geográfica" type="select" placeholder="Seleccione" [required]="true" [disabled]="bloqueado('desagregacion')" [options]="opcArea" [value]="desagArea()" (valueChange)="desagArea.set($any($event))" />
 
     <div class="flex flex-col gap-siaf-xs">
       <div class="flex min-h-10 items-center justify-between gap-siaf-md">
