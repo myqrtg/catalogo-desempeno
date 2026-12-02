@@ -535,6 +535,7 @@ export class IndicadorDesempenoDetalleComponent {
       !!this.programa() && productoOk
       && req(this.nombre())
       && req(this.nivelMedicion()) && req(this.dimension()) && req(this.unidadMedida()) && req(this.sentido())
+      && req(this.formula())
       && req(this.tipoFuente())
       && req(this.limitacion()) && req(this.supuestos()) && req(this.precisiones())
       && req(this.periodicidad())

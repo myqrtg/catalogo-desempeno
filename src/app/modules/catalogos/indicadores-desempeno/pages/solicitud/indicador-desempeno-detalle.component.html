@@ -107,6 +107,12 @@
 
   <siaf-radio-group label="Sentido del indicador" name="sentido" [inline]="true" [required]="true" [disabled]="bloqueado('otros')" [options]="opcSentido" [value]="sentido()" (valueChange)="sentido.set($event)" />
 
+  <!-- Método de cálculo -->
+  <div class="flex flex-col gap-siaf-md">
+    <h4 class="m-0 text-sm font-bold text-text">Método de cálculo</h4>
+    <siaf-text-autocomplete [multiline]="true" label="Método de cálculo" [required]="true" [disabled]="bloqueado('otros')" [maxlength]="4000" [suggestions]="sugerenciasFormula()" [value]="formula()" (valueChange)="formula.set($event)" />
+  </div>
+
   <!-- Fuentes de información -->
   <div class="flex flex-col gap-siaf-md">
     <h4 class="m-0 text-sm font-bold text-text">Fuentes de información</h4>
