@@ -10,6 +10,7 @@ import { TooltipDirective } from '../../../../../shared/ui/tooltip/tooltip.direc
 import { CatalogColumn, CatalogRow, CatalogSelectionModalComponent } from './catalog-selection-modal.component';
 import { TextAutocompleteComponent } from './text-autocomplete.component';
 import { INDICADORES_DEMO, IndicadorDemo } from './indicadores-demo';
+import { SUGERENCIAS_METODO_CALCULO } from './metodo-calculo.sugerencias';
 
 /** Sugerencias de autocompletado para el nombre del indicador (datos de ejemplo del taller). */
 const NOMBRES_INDICADOR: string[] = [
@@ -310,7 +311,7 @@ export class IndicadorDesempenoDetalleComponent {
     denominador: this.denominador(),
     formula: this.formula(),
     tipoFuente: this.tipoFuente(),
-    fuenteDatos: this.fuenteDatos(),
+    fuenteDatos: this.fuenteDatos()?.['nombre'] ?? '',
     alcance: this.alcanceGeografico(),
     nivelResponsable: this.nivelResponsable(),
   }));
@@ -375,8 +376,48 @@ export class IndicadorDesempenoDetalleComponent {
   readonly numerador = signal('');
   readonly denominador = signal('');
   readonly formula = signal('');
+  // Tipo de fuente de datos: selección única de tres valores fijos (Registros Administrativos / INEI / Ambos).
+  readonly opcTipoFuente = [
+    { value: 'Registros Administrativos', label: 'Registros Administrativos' },
+    { value: 'INEI', label: 'INEI' },
+    { value: 'Ambos', label: 'Ambos' },
+  ];
   readonly tipoFuente = signal('');
-  readonly fuenteDatos = signal('');
+  /** La fuente depende del tipo: al cambiar el tipo se limpia la fuente elegida. */
+  onTipoFuenteChange(valor: string): void {
+    this.tipoFuente.set(valor);
+    this.fuenteDatos.set(null);
+  }
+
+  // Fuente de datos: selección del Catálogo de Fuentes de Datos (Administrador de Catálogos), filtrada por el tipo.
+  // Cada fuente del catálogo tiene registrado un único tipo; se elige una sola fuente por indicador.
+  private readonly catalogoFuentes: { id: string; codigo: string; nombre: string; tipo: string }[] = [
+    { id: 'fd-1', codigo: '3033255', nombre: 'Encuesta Demográfica y de Salud Familiar (ENDES)', tipo: 'INEI' },
+    { id: 'fd-2', codigo: '3033256', nombre: 'Encuesta Nacional de Programas Presupuestales (ENAPRES)', tipo: 'INEI' },
+    { id: 'fd-3', codigo: '3033257', nombre: 'Sistema Integrado Judicial (SIJ)', tipo: 'Registros Administrativos' },
+    { id: 'fd-4', codigo: '3033258', nombre: 'Reporte informático SIPA PEPA - Dirección de Pesca Artesanal', tipo: 'Registros Administrativos' },
+    { id: 'fd-5', codigo: '3033259', nombre: 'Sistema de Información HIS - MINSA / Proyecciones de población - INEI', tipo: 'Ambos' },
+  ];
+  readonly fuenteDatos = signal<CatalogRow | null>(null);
+  readonly modalFuenteDatos = signal(false);
+  readonly columnasFuenteDatos: CatalogColumn[] = [
+    { key: 'codigo', label: 'Código fuente de datos', widthClass: 'w-[220px]' },
+    { key: 'nombre', label: 'Nombre fuente de datos' },
+  ];
+  readonly filasFuenteDatos = computed<CatalogRow[]>(() =>
+    this.catalogoFuentes.filter((f) => f.tipo === this.tipoFuente()).map((f) => ({ id: f.id, codigo: f.codigo, nombre: f.nombre })));
+  readonly fuenteDatosId = computed(() => this.fuenteDatos()?.['id'] ?? null);
+  abrirModalFuenteDatos(): void {
+    this.modalFuenteDatos.set(true);
+  }
+  onFuenteDatosAceptado(id: string): void {
+    const f = this.catalogoFuentes.find((o) => o.id === id);
+    this.fuenteDatos.set(f ? { id: f.id, codigo: f.codigo, nombre: f.nombre } : null);
+    this.modalFuenteDatos.set(false);
+  }
+  limpiarFuenteDatos(): void {
+    this.fuenteDatos.set(null);
+  }
   readonly limitacion = signal('');
   readonly supuestos = signal('');
   readonly precisiones = signal('');
@@ -458,12 +499,11 @@ export class IndicadorDesempenoDetalleComponent {
   ];
 
   // Unidades de medida: las mismas opciones para cualquier dimensión de desempeño.
-  private readonly unidadesMedida: string[] = ['Porcentaje', 'Tasa', 'Ratio', 'Índice'];
+  private readonly unidadesMedida: string[] = ['Porcentaje', 'Tasa', 'Índice'];
 
   readonly opcUnidad = computed(() =>
     this.dimension() ? this.unidadesMedida.map((v) => ({ value: v, label: v })) : [],
   );
-  readonly opcTipoFuente = ['INEI', 'Registro administrativo', 'Encuesta', 'Censo', 'Estudio especializado'].map((v) => ({ value: v, label: v }));
   readonly opcPeriodicidad = ['Anual', 'Semestral', 'Trimestral'].map((v) => ({ value: v, label: v }));
   readonly opcNivelResponsable = ['Nacional', 'Regional'].map((v) => ({ value: v, label: v }));
   // Catálogos de la desagregación geográfica (departamentos, área y periodicidad numeradas).
@@ -493,6 +533,8 @@ export class IndicadorDesempenoDetalleComponent {
   readonly nombresIndicador = computed(() => this.conRespaldo(this.indicadoresDelPrograma().map((i) => i.nombre), NOMBRES_INDICADOR));
   readonly sugerenciasNumerador = computed(() => this.conRespaldo(this.indicadoresDelPrograma().map((i) => i.numerador), SUGERENCIAS_NUMERADOR));
   readonly sugerenciasFormula = computed(() => this.conRespaldo(this.indicadoresDelPrograma().map((i) => i.formula), SUGERENCIAS_FORMULA));
+  /** Autocompletado de «Método de cálculo»: ejemplos tipo del Excel de fichas (pestaña Estructura). */
+  readonly sugerenciasMetodoCalculo = SUGERENCIAS_METODO_CALCULO;
   readonly sugerenciasDenominador = computed(() => this.conRespaldo(this.indicadoresDelPrograma().map((i) => i.denominador), SUGERENCIAS_DENOMINADOR));
   readonly sugerenciasFuente = computed(() => this.conRespaldo(this.indicadoresDelPrograma().map((i) => i.fuenteDatos), SUGERENCIAS_FUENTE));
   readonly sugerenciasLimitacion = computed(() => this.conRespaldo(this.indicadoresDelPrograma().map((i) => i.limitacion), SUGERENCIAS_LIMITACION));
@@ -523,9 +565,8 @@ export class IndicadorDesempenoDetalleComponent {
       !!this.programa() && productoOk
       && req(this.nombre())
       && req(this.nivelMedicion()) && req(this.dimension()) && req(this.unidadMedida()) && req(this.sentido())
-      && req(this.tipoCalculo())
-      && (this.tipoCalculo() === 'otro' ? req(this.formula()) : req(this.numerador()))
-      && req(this.tipoFuente()) && req(this.fuenteDatos())
+      && req(this.formula())
+      && req(this.tipoFuente()) && !!this.fuenteDatos()
       && req(this.limitacion()) && req(this.supuestos()) && req(this.precisiones())
       && req(this.periodicidad())
       && req(this.alcanceGeografico()) && req(this.nivelResponsable())
@@ -581,7 +622,7 @@ export class IndicadorDesempenoDetalleComponent {
       denominador: this.tipoCalculo() === 'otro' ? '' : this.denominador().trim(),
       formula: this.tipoCalculo() === 'otro' ? this.formula().trim() : '',
       tipoFuente: this.tipoFuente(),
-      fuenteDatos: this.fuenteDatos().trim(),
+      fuenteDatos: this.fuenteDatos()?.['nombre'] ?? '',
       limitacion: this.limitacion().trim(),
       supuestos: this.supuestos().trim(),
       precisiones: this.precisiones().trim(),
@@ -714,7 +755,8 @@ export class IndicadorDesempenoDetalleComponent {
     this.denominador.set(ind.denominador);
     this.formula.set(ind.formula);
     this.tipoFuente.set(ind.tipoFuente);
-    this.fuenteDatos.set(ind.fuenteDatos);
+    const fd = this.catalogoFuentes.find((f) => f.nombre === ind.fuenteDatos);
+    this.fuenteDatos.set(fd ? { id: fd.id, codigo: fd.codigo, nombre: fd.nombre } : null);
     this.limitacion.set(ind.limitacion);
     this.supuestos.set(ind.supuestos);
     this.precisiones.set(ind.precisiones);
