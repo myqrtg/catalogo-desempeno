@@ -389,7 +389,22 @@ export class IndicadorDesempenoDetalleComponent {
       return next;
     });
   }
+  // Fuente de datos: selección por modal (lupa). El valor es el nombre de la fuente elegida.
   readonly fuenteDatos = signal('');
+  readonly modalFuenteDatos = signal(false);
+  readonly columnasFuenteDatos: CatalogColumn[] = [{ key: 'nombre', label: 'Fuente de datos' }];
+  readonly filasFuenteDatos: CatalogRow[] = SUGERENCIAS_FUENTE.map((f, i) => ({ id: String(i), nombre: f }));
+  readonly fuenteDatosId = computed(() => this.filasFuenteDatos.find((f) => f['nombre'] === this.fuenteDatos())?.id ?? null);
+  abrirModalFuenteDatos(): void {
+    this.modalFuenteDatos.set(true);
+  }
+  onFuenteDatosAceptado(id: string): void {
+    this.fuenteDatos.set(this.filasFuenteDatos.find((f) => f.id === id)?.['nombre'] ?? '');
+    this.modalFuenteDatos.set(false);
+  }
+  limpiarFuenteDatos(): void {
+    this.fuenteDatos.set('');
+  }
   readonly limitacion = signal('');
   readonly supuestos = signal('');
   readonly precisiones = signal('');
@@ -536,7 +551,7 @@ export class IndicadorDesempenoDetalleComponent {
       && req(this.nombre())
       && req(this.nivelMedicion()) && req(this.dimension()) && req(this.unidadMedida()) && req(this.sentido())
       && req(this.formula())
-      && req(this.tipoFuente())
+      && req(this.tipoFuente()) && req(this.fuenteDatos())
       && req(this.limitacion()) && req(this.supuestos()) && req(this.precisiones())
       && req(this.periodicidad())
       && req(this.alcanceGeografico()) && req(this.nivelResponsable())
