@@ -10,6 +10,7 @@ import { TooltipDirective } from '../../../../../shared/ui/tooltip/tooltip.direc
 import { CatalogColumn, CatalogRow, CatalogSelectionModalComponent } from './catalog-selection-modal.component';
 import { TextAutocompleteComponent } from './text-autocomplete.component';
 import { INDICADORES_DEMO, IndicadorDemo } from './indicadores-demo';
+import { SUGERENCIAS_METODO_CALCULO } from './metodo-calculo.sugerencias';
 
 /** Sugerencias de autocompletado para el nombre del indicador (datos de ejemplo del taller). */
 const NOMBRES_INDICADOR: string[] = [
@@ -532,6 +533,8 @@ export class IndicadorDesempenoDetalleComponent {
   readonly nombresIndicador = computed(() => this.conRespaldo(this.indicadoresDelPrograma().map((i) => i.nombre), NOMBRES_INDICADOR));
   readonly sugerenciasNumerador = computed(() => this.conRespaldo(this.indicadoresDelPrograma().map((i) => i.numerador), SUGERENCIAS_NUMERADOR));
   readonly sugerenciasFormula = computed(() => this.conRespaldo(this.indicadoresDelPrograma().map((i) => i.formula), SUGERENCIAS_FORMULA));
+  /** Autocompletado de «Método de cálculo»: ejemplos tipo del Excel de fichas (pestaña Estructura). */
+  readonly sugerenciasMetodoCalculo = SUGERENCIAS_METODO_CALCULO;
   readonly sugerenciasDenominador = computed(() => this.conRespaldo(this.indicadoresDelPrograma().map((i) => i.denominador), SUGERENCIAS_DENOMINADOR));
   readonly sugerenciasFuente = computed(() => this.conRespaldo(this.indicadoresDelPrograma().map((i) => i.fuenteDatos), SUGERENCIAS_FUENTE));
   readonly sugerenciasLimitacion = computed(() => this.conRespaldo(this.indicadoresDelPrograma().map((i) => i.limitacion), SUGERENCIAS_LIMITACION));

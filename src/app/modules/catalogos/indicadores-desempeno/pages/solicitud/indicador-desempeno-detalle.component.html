@@ -110,7 +110,7 @@
   <!-- Método de cálculo -->
   <div class="flex flex-col gap-siaf-md">
     <h4 class="m-0 text-sm font-bold text-text">Método de cálculo</h4>
-    <siaf-text-autocomplete [multiline]="true" label="Método de cálculo" [required]="true" [disabled]="bloqueado('otros')" [maxlength]="4000" [suggestions]="sugerenciasFormula()" [value]="formula()" (valueChange)="formula.set($event)" />
+    <siaf-text-autocomplete [multiline]="true" label="Método de cálculo" [required]="true" [disabled]="bloqueado('otros')" [maxlength]="4000" [suggestions]="sugerenciasMetodoCalculo" [value]="formula()" (valueChange)="formula.set($event)" />
   </div>
 
   <!-- Fuentes de información -->
