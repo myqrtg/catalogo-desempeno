@@ -116,23 +116,13 @@
   <!-- Fuentes de información -->
   <div class="flex flex-col gap-siaf-md">
     <h4 class="m-0 text-sm font-bold text-text">Fuentes de información</h4>
-    <div class="flex flex-col gap-siaf-xs">
-      <span class="text-sm font-medium text-text">Tipo de fuente de datos <span class="text-[var(--sys-color-text-feedback-danger)]">*</span></span>
-      <div class="flex flex-wrap gap-siaf-lg">
-        @for (opcion of ordenTipoFuente; track opcion) {
-          <label class="flex cursor-pointer items-center gap-siaf-sm text-sm text-text">
-            <input type="checkbox" class="size-5" [checked]="tipoFuenteMarcado(opcion)" [disabled]="bloqueado('otros')" (change)="alternarTipoFuente(opcion, $any($event.target).checked)" />
-            {{ opcion }}
-          </label>
-        }
-      </div>
-    </div>
+    <siaf-input class="md:max-w-[520px]" label="Tipo de fuente de datos" type="select" placeholder="Seleccione" [required]="true" [disabled]="bloqueado('otros')" [options]="opcTipoFuente" [value]="tipoFuente()" (valueChange)="onTipoFuenteChange($any($event))" />
 
-    <!-- Fuente de datos (selector con lupa) -->
+    <!-- Fuente de datos (selector con lupa; depende del tipo elegido) -->
     <div class="flex flex-col gap-siaf-xs">
       <div class="flex min-h-10 items-center justify-between gap-siaf-md">
         <h4 class="m-0 text-sm font-bold text-text">Fuente de datos <span class="text-[var(--sys-color-text-feedback-danger)]">*</span></h4>
-        <siaf-button variant="accent" size="md" icon="search" [iconOnly]="true" ariaLabel="Buscar fuente de datos" siafTooltip="Buscar" [disabled]="!!fuenteDatos() || bloqueado('otros')" (click)="abrirModalFuenteDatos()" />
+        <siaf-button variant="accent" size="md" icon="search" [iconOnly]="true" ariaLabel="Buscar fuente de datos" siafTooltip="Buscar" [disabled]="!tipoFuente() || !!fuenteDatos() || bloqueado('otros')" (click)="abrirModalFuenteDatos()" />
       </div>
       @if (fuenteDatos(); as fd) {
         <div class="flex items-start gap-siaf-md rounded-siaf-md bg-[var(--sys-color-bg-surfaces-surface-low)] px-siaf-md py-siaf-sm">
@@ -331,7 +321,7 @@
   [open]="modalFuenteDatos()"
   title="Seleccionar fuente de datos"
   [columns]="columnasFuenteDatos"
-  [rows]="filasFuenteDatos"
+  [rows]="filasFuenteDatos()"
   [selectedId]="fuenteDatosId()"
   (accepted)="onFuenteDatosAceptado($event)"
   (closed)="modalFuenteDatos.set(false)"

@@ -375,31 +375,42 @@ export class IndicadorDesempenoDetalleComponent {
   readonly numerador = signal('');
   readonly denominador = signal('');
   readonly formula = signal('');
-  // Tipo de fuente de datos: casillas combinables (Registros Administrativos, INEI). El valor es la unión elegida.
-  readonly ordenTipoFuente = ['Registros Administrativos', 'INEI'];
-  readonly tipoFuenteSel = signal<Set<string>>(new Set());
-  readonly tipoFuente = computed(() => this.ordenTipoFuente.filter((o) => this.tipoFuenteSel().has(o)).join(', '));
-  tipoFuenteMarcado(opcion: string): boolean {
-    return this.tipoFuenteSel().has(opcion);
+  // Tipo de fuente de datos: selección única de tres valores fijos (Registros Administrativos / INEI / Ambos).
+  readonly opcTipoFuente = [
+    { value: 'Registros Administrativos', label: 'Registros Administrativos' },
+    { value: 'INEI', label: 'INEI' },
+    { value: 'Ambos', label: 'Ambos' },
+  ];
+  readonly tipoFuente = signal('');
+  /** La fuente depende del tipo: al cambiar el tipo se limpia la fuente elegida. */
+  onTipoFuenteChange(valor: string): void {
+    this.tipoFuente.set(valor);
+    this.fuenteDatos.set('');
   }
-  alternarTipoFuente(opcion: string, marcado: boolean): void {
-    this.tipoFuenteSel.update((s) => {
-      const next = new Set(s);
-      if (marcado) next.add(opcion); else next.delete(opcion);
-      return next;
-    });
-  }
-  // Fuente de datos: selección por modal (lupa). El valor es el nombre de la fuente elegida.
+
+  // Fuente de datos: selección del Catálogo de Fuentes de Datos (Administrador de Catálogos), filtrada por el tipo.
+  // Cada fuente del catálogo tiene registrado un único tipo; se elige una sola fuente por indicador.
+  private readonly catalogoFuentes: { id: string; codigo: string; nombre: string; tipo: string }[] = [
+    { id: 'fd-1', codigo: '3033255', nombre: 'Encuesta Demográfica y de Salud Familiar (ENDES)', tipo: 'INEI' },
+    { id: 'fd-2', codigo: '3033256', nombre: 'Encuesta Nacional de Programas Presupuestales (ENAPRES)', tipo: 'INEI' },
+    { id: 'fd-3', codigo: '3033257', nombre: 'Sistema Integrado Judicial (SIJ)', tipo: 'Registros Administrativos' },
+    { id: 'fd-4', codigo: '3033258', nombre: 'Reporte informático SIPA PEPA - Dirección de Pesca Artesanal', tipo: 'Registros Administrativos' },
+    { id: 'fd-5', codigo: '3033259', nombre: 'Sistema de Información HIS - MINSA / Proyecciones de población - INEI', tipo: 'Ambos' },
+  ];
   readonly fuenteDatos = signal('');
   readonly modalFuenteDatos = signal(false);
-  readonly columnasFuenteDatos: CatalogColumn[] = [{ key: 'nombre', label: 'Fuente de datos' }];
-  readonly filasFuenteDatos: CatalogRow[] = SUGERENCIAS_FUENTE.map((f, i) => ({ id: String(i), nombre: f }));
-  readonly fuenteDatosId = computed(() => this.filasFuenteDatos.find((f) => f['nombre'] === this.fuenteDatos())?.id ?? null);
+  readonly columnasFuenteDatos: CatalogColumn[] = [
+    { key: 'codigo', label: 'Código fuente de datos', widthClass: 'w-[220px]' },
+    { key: 'nombre', label: 'Nombre fuente de datos' },
+  ];
+  readonly filasFuenteDatos = computed<CatalogRow[]>(() =>
+    this.catalogoFuentes.filter((f) => f.tipo === this.tipoFuente()).map((f) => ({ id: f.id, codigo: f.codigo, nombre: f.nombre })));
+  readonly fuenteDatosId = computed(() => this.catalogoFuentes.find((f) => f.nombre === this.fuenteDatos())?.id ?? null);
   abrirModalFuenteDatos(): void {
     this.modalFuenteDatos.set(true);
   }
   onFuenteDatosAceptado(id: string): void {
-    this.fuenteDatos.set(this.filasFuenteDatos.find((f) => f.id === id)?.['nombre'] ?? '');
+    this.fuenteDatos.set(this.catalogoFuentes.find((f) => f.id === id)?.nombre ?? '');
     this.modalFuenteDatos.set(false);
   }
   limpiarFuenteDatos(): void {
@@ -739,7 +750,7 @@ export class IndicadorDesempenoDetalleComponent {
     this.numerador.set(ind.numerador);
     this.denominador.set(ind.denominador);
     this.formula.set(ind.formula);
-    this.tipoFuenteSel.set(new Set(this.ordenTipoFuente.filter((o) => new RegExp(`\\b${o}\\b`).test(ind.tipoFuente))));
+    this.tipoFuente.set(ind.tipoFuente);
     this.fuenteDatos.set(ind.fuenteDatos);
     this.limitacion.set(ind.limitacion);
     this.supuestos.set(ind.supuestos);
