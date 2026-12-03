@@ -310,7 +310,7 @@ export class IndicadorDesempenoDetalleComponent {
     denominador: this.denominador(),
     formula: this.formula(),
     tipoFuente: this.tipoFuente(),
-    fuenteDatos: this.fuenteDatos(),
+    fuenteDatos: this.fuenteDatos()?.['nombre'] ?? '',
     alcance: this.alcanceGeografico(),
     nivelResponsable: this.nivelResponsable(),
   }));
@@ -385,7 +385,7 @@ export class IndicadorDesempenoDetalleComponent {
   /** La fuente depende del tipo: al cambiar el tipo se limpia la fuente elegida. */
   onTipoFuenteChange(valor: string): void {
     this.tipoFuente.set(valor);
-    this.fuenteDatos.set('');
+    this.fuenteDatos.set(null);
   }
 
   // Fuente de datos: selección del Catálogo de Fuentes de Datos (Administrador de Catálogos), filtrada por el tipo.
@@ -397,7 +397,7 @@ export class IndicadorDesempenoDetalleComponent {
     { id: 'fd-4', codigo: '3033258', nombre: 'Reporte informático SIPA PEPA - Dirección de Pesca Artesanal', tipo: 'Registros Administrativos' },
     { id: 'fd-5', codigo: '3033259', nombre: 'Sistema de Información HIS - MINSA / Proyecciones de población - INEI', tipo: 'Ambos' },
   ];
-  readonly fuenteDatos = signal('');
+  readonly fuenteDatos = signal<CatalogRow | null>(null);
   readonly modalFuenteDatos = signal(false);
   readonly columnasFuenteDatos: CatalogColumn[] = [
     { key: 'codigo', label: 'Código fuente de datos', widthClass: 'w-[220px]' },
@@ -405,16 +405,17 @@ export class IndicadorDesempenoDetalleComponent {
   ];
   readonly filasFuenteDatos = computed<CatalogRow[]>(() =>
     this.catalogoFuentes.filter((f) => f.tipo === this.tipoFuente()).map((f) => ({ id: f.id, codigo: f.codigo, nombre: f.nombre })));
-  readonly fuenteDatosId = computed(() => this.catalogoFuentes.find((f) => f.nombre === this.fuenteDatos())?.id ?? null);
+  readonly fuenteDatosId = computed(() => this.fuenteDatos()?.['id'] ?? null);
   abrirModalFuenteDatos(): void {
     this.modalFuenteDatos.set(true);
   }
   onFuenteDatosAceptado(id: string): void {
-    this.fuenteDatos.set(this.catalogoFuentes.find((f) => f.id === id)?.nombre ?? '');
+    const f = this.catalogoFuentes.find((o) => o.id === id);
+    this.fuenteDatos.set(f ? { id: f.id, codigo: f.codigo, nombre: f.nombre } : null);
     this.modalFuenteDatos.set(false);
   }
   limpiarFuenteDatos(): void {
-    this.fuenteDatos.set('');
+    this.fuenteDatos.set(null);
   }
   readonly limitacion = signal('');
   readonly supuestos = signal('');
@@ -562,7 +563,7 @@ export class IndicadorDesempenoDetalleComponent {
       && req(this.nombre())
       && req(this.nivelMedicion()) && req(this.dimension()) && req(this.unidadMedida()) && req(this.sentido())
       && req(this.formula())
-      && req(this.tipoFuente()) && req(this.fuenteDatos())
+      && req(this.tipoFuente()) && !!this.fuenteDatos()
       && req(this.limitacion()) && req(this.supuestos()) && req(this.precisiones())
       && req(this.periodicidad())
       && req(this.alcanceGeografico()) && req(this.nivelResponsable())
@@ -618,7 +619,7 @@ export class IndicadorDesempenoDetalleComponent {
       denominador: this.tipoCalculo() === 'otro' ? '' : this.denominador().trim(),
       formula: this.tipoCalculo() === 'otro' ? this.formula().trim() : '',
       tipoFuente: this.tipoFuente(),
-      fuenteDatos: this.fuenteDatos().trim(),
+      fuenteDatos: this.fuenteDatos()?.['nombre'] ?? '',
       limitacion: this.limitacion().trim(),
       supuestos: this.supuestos().trim(),
       precisiones: this.precisiones().trim(),
@@ -751,7 +752,8 @@ export class IndicadorDesempenoDetalleComponent {
     this.denominador.set(ind.denominador);
     this.formula.set(ind.formula);
     this.tipoFuente.set(ind.tipoFuente);
-    this.fuenteDatos.set(ind.fuenteDatos);
+    const fd = this.catalogoFuentes.find((f) => f.nombre === ind.fuenteDatos);
+    this.fuenteDatos.set(fd ? { id: fd.id, codigo: fd.codigo, nombre: fd.nombre } : null);
     this.limitacion.set(ind.limitacion);
     this.supuestos.set(ind.supuestos);
     this.precisiones.set(ind.precisiones);

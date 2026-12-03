@@ -126,7 +126,10 @@
       </div>
       @if (fuenteDatos(); as fd) {
         <div class="flex items-start gap-siaf-md rounded-siaf-md bg-[var(--sys-color-bg-surfaces-surface-low)] px-siaf-md py-siaf-sm">
-          <p class="m-0 flex-1 text-sm font-bold text-text">{{ fd }}</p>
+          <div class="grid min-w-0 flex-1 gap-siaf-xs md:grid-cols-[200px_1fr]">
+            <div class="flex flex-col"><span class="text-[11px] font-medium uppercase tracking-[0.5px] text-text-muted">Código fuente de datos</span><span class="text-sm font-bold text-text">{{ fd['codigo'] }}</span></div>
+            <div class="flex flex-col"><span class="text-[11px] font-medium uppercase tracking-[0.5px] text-text-muted">Nombre fuente de datos</span><span class="text-sm font-bold text-text">{{ fd['nombre'] }}</span></div>
+          </div>
           <siaf-button variant="text" size="sm" icon="close" [iconOnly]="true" ariaLabel="Quitar fuente de datos" [disabled]="bloqueado('otros')" (click)="limpiarFuenteDatos()" />
         </div>
       } @else {
