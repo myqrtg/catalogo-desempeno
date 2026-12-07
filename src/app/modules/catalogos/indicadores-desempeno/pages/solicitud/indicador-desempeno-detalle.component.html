@@ -115,7 +115,7 @@
 
   <!-- Fuentes de información -->
   <div class="flex flex-col gap-siaf-md">
-    <siaf-input class="md:max-w-[520px]" label="Tipo" type="select" placeholder="Seleccione" [required]="true" [disabled]="bloqueado('otros')" [options]="opcTipoFuente" [value]="tipoFuente()" (valueChange)="onTipoFuenteChange($any($event))" />
+    <siaf-input class="md:max-w-[520px]" label="Tipo de fuente" type="select" placeholder="Seleccione" [required]="true" [disabled]="bloqueado('otros')" [options]="opcTipoFuente" [value]="tipoFuente()" (valueChange)="onTipoFuenteChange($any($event))" />
 
     <!-- Fuente de datos (selector con lupa; depende del tipo elegido) -->
     <div class="flex flex-col gap-siaf-xs">
