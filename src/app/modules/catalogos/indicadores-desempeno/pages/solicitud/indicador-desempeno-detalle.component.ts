@@ -504,7 +504,7 @@ export class IndicadorDesempenoDetalleComponent {
   readonly opcUnidad = computed(() =>
     this.dimension() ? this.unidadesMedida.map((v) => ({ value: v, label: v })) : [],
   );
-  readonly opcPeriodicidad = ['Anual', 'Semestral', 'Trimestral'].map((v) => ({ value: v, label: v }));
+  readonly opcPeriodicidad = ['Anual'].map((v) => ({ value: v, label: v }));
   readonly opcNivelResponsable = ['Nacional', 'Regional'].map((v) => ({ value: v, label: v }));
   // Catálogos de la desagregación geográfica (departamentos, área y periodicidad numeradas).
   readonly ambitosGeograficos = [
