@@ -405,6 +405,9 @@ export class IndicadorDesempenoDetalleComponent {
   readonly filasFuenteDatos = computed<CatalogRow[]>(() =>
     this.catalogoFuentes().filter((f) => f.tipo === this.tipoFuente()).map((f) => ({ id: f.id, codigo: f.codigo, nombre: f.nombre })));
   readonly fuenteDatosId = computed(() => this.fuenteDatos()?.['id'] ?? null);
+  /** Opciones del select «Fuente de datos» del diccionario: las mismas fuentes disponibles arriba (según el tipo elegido). */
+  readonly opcFuenteDatosDicc = computed(() =>
+    this.filasFuenteDatos().map((f) => ({ value: f['nombre'], label: f['nombre'] })));
   abrirModalFuenteDatos(): void {
     this.modalFuenteDatos.set(true);
   }

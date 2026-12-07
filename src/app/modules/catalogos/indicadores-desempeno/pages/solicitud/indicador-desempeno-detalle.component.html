@@ -190,14 +190,14 @@
     <h3 class="m-0 mt-siaf-sm text-sm font-bold uppercase tracking-[0.02px] text-text">Diccionario de datos del indicador <span class="text-[var(--sys-color-text-feedback-danger)]">*</span></h3>
     <div class="rounded-siaf-md border border-[var(--sys-color-divider-default)]">
       <div class="hidden md:grid grid-cols-4 gap-siaf-md bg-[var(--sys-color-bg-surfaces-surface-low)] px-siaf-md py-siaf-sm text-[11px] font-bold uppercase tracking-[0.5px] text-text-muted">
-        <span>Variable</span><span>Descripción</span><span>Fuente</span><span>Tipo de variable</span>
+        <span>Variable</span><span>Descripción</span><span>Fuente de datos</span><span>Tipo de variable</span>
       </div>
       @for (fila of variables(); track $index) {
         <div class="flex items-start gap-siaf-sm border-t border-[var(--sys-color-divider-default)] px-siaf-md py-siaf-sm">
           <div class="grid min-w-0 flex-1 grid-cols-1 md:grid-cols-4 items-start gap-siaf-md">
             <siaf-text-autocomplete placeholder="Variable" [disabled]="bloqueado('diccionario')" [suggestions]="sugDiccVariable()" [value]="fila.variable" (valueChange)="actualizarVariable($index, 'variable', $event)" (selected)="onVariableSeleccionada($index, $event)" />
             <siaf-text-autocomplete placeholder="Descripción" [disabled]="bloqueado('diccionario')" [suggestions]="sugDiccDescripcion()" [value]="fila.descripcion" (valueChange)="actualizarVariable($index, 'descripcion', $event)" />
-            <siaf-text-autocomplete placeholder="Fuente" [disabled]="bloqueado('diccionario')" [suggestions]="sugDiccFuente()" [value]="fila.fuente" (valueChange)="actualizarVariable($index, 'fuente', $event)" />
+            <siaf-input type="select" placeholder="Fuente de datos" [disabled]="bloqueado('diccionario')" [options]="opcFuenteDatosDicc()" [value]="fila.fuente" (valueChange)="actualizarVariable($index, 'fuente', $any($event))" />
             <siaf-text-autocomplete placeholder="Tipo de variable" [disabled]="bloqueado('diccionario')" [suggestions]="sugDiccTipo()" [value]="fila.tipoVariable" (valueChange)="actualizarVariable($index, 'tipoVariable', $event)" />
           </div>
           <siaf-button class="mt-1 shrink-0" variant="text" size="md" icon="delete" [iconOnly]="true" ariaLabel="Eliminar variable" siafTooltip="Eliminar" [disabled]="bloqueado('diccionario')" (click)="eliminarVariable($index)" />
