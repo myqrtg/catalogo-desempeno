@@ -77,8 +77,8 @@ const SEMILLAS: Semilla[] = [
   { codigo: '001', nombre: 'Porcentaje', creada: '2023-09-10' },
   { codigo: '002', nombre: 'Tasa', creada: '2023-12-15' },
   { codigo: '003', nombre: 'Índice', creada: '2024-01-20' },
-  { codigo: '004', nombre: 'Ratio', creada: '2024-06-15' },
-  { codigo: '005', nombre: 'Promedio', creada: '2025-08-31' },
+  { codigo: '004', nombre: 'Ratio', creada: '2024-06-15', inactivada: '2025-02-10' },
+  { codigo: '005', nombre: 'Promedio', creada: '2025-08-31', inactivada: '2025-11-05' },
   { codigo: '006', nombre: 'Proporción', creada: '2025-09-24', inactivada: '2026-03-02' },
 ];
 
