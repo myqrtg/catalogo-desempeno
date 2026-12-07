@@ -68,6 +68,27 @@ export type DocumentsRecordsSelectionChange = {
     <div class="siaf-table-scroll min-w-0">
       <table class="w-full border-collapse text-left text-sm" [ngClass]="minWidthClass">
         <thead>
+          @if (hasHeaderGroups) {
+            <!-- Cabecera de dos filas: grupos (colspan) arriba y sus columnas abajo; el resto ocupa ambas filas. -->
+            <tr class="bg-surface-high text-[10px] font-bold uppercase text-text">
+              @if (activeTab === 'documents') {
+                <th class="w-10 rounded-l-siaf-sm px-siaf-sm py-siaf-sm" rowspan="2"></th>
+              }
+              @for (cell of headerCells; track cell.key) {
+                @if (cell.group) {
+                  <th class="border-b border-l border-[var(--sys-color-divider-strong)] px-siaf-md py-siaf-sm text-center" [attr.colspan]="cell.span">{{ cell.label }}</th>
+                } @else {
+                  <th class="truncate px-siaf-md py-siaf-sm" rowspan="2" siafTooltip [ngClass]="[cell.column!.widthClass || 'w-[180px]', alignClass(cell.column!), dividerClass(cell.column!)]">{{ cell.label }}</th>
+                }
+              }
+              <th class="sticky right-0 w-14 rounded-r-siaf-sm border-l border-[var(--sys-color-divider-strong)] bg-surface-high px-siaf-sm py-siaf-sm" rowspan="2"></th>
+            </tr>
+            <tr class="bg-surface-high text-[10px] font-bold uppercase text-text">
+              @for (column of groupedColumns; track column.key) {
+                <th class="truncate px-siaf-md py-siaf-sm" siafTooltip [ngClass]="[column.widthClass || 'w-[180px]', alignClass(column), dividerClass(column)]">{{ column.label }}</th>
+              }
+            </tr>
+          } @else {
           <tr class="bg-surface-high text-[10px] font-bold uppercase text-text">
             @if (activeTab === 'documents') {
               <th class="w-10 rounded-l-siaf-sm px-siaf-sm py-siaf-sm"></th>
@@ -78,6 +99,7 @@ export type DocumentsRecordsSelectionChange = {
             }
             <th class="sticky right-0 w-14 rounded-r-siaf-sm border-l border-[var(--sys-color-divider-strong)] bg-surface-high px-siaf-sm py-siaf-sm"></th>
           </tr>
+          }
         </thead>
         <tbody>
           @for (row of rows; track rowTrackValue(row, $index)) {
@@ -94,7 +116,7 @@ export type DocumentsRecordsSelectionChange = {
                 </td>
               }
               @for (column of columns; track column.key) {
-                <td class="px-siaf-md py-siaf-sm" [ngClass]="[column.align === 'right' ? 'text-right' : column.align === 'center' ? 'text-center' : 'text-left', column.kind === 'document-link' ? 'max-w-[440px]' : '']">
+                <td class="px-siaf-md py-siaf-sm" [ngClass]="[column.align === 'right' ? 'text-right' : column.align === 'center' ? 'text-center' : 'text-left', column.kind === 'document-link' ? 'max-w-[440px]' : '', dividerClass(column)]">
                   @if (column.kind === 'document-link') {
                     <span class="flex min-w-0 items-center gap-siaf-xs">
                       <a class="min-w-0 flex-1 truncate text-sm leading-normal text-text hover:text-brand-primary" siafTooltip [routerLink]="documentRoute(row)" (click)="onDocumentClick(row)">{{ row[column.key] }}</a>
@@ -125,6 +147,46 @@ export type DocumentsRecordsSelectionChange = {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DocumentsRecordsTableComponent {
+  /** Hay columnas con `headerGroup`: la cabecera se pinta en dos filas. */
+  get hasHeaderGroups(): boolean {
+    return this.columns.some((column) => !!column.headerGroup);
+  }
+
+  /** Primera fila de la cabecera agrupada: un grupo por tramo contiguo con el mismo `headerGroup`, o la columna suelta. */
+  get headerCells(): { key: string; label: string; group: boolean; span: number; column?: DocumentsRecordsColumn }[] {
+    const cells: { key: string; label: string; group: boolean; span: number; column?: DocumentsRecordsColumn }[] = [];
+    for (const column of this.columns) {
+      const last = cells[cells.length - 1];
+      if (column.headerGroup && last?.group && last.label === column.headerGroup) {
+        last.span += 1;
+      } else if (column.headerGroup) {
+        cells.push({ key: `grupo-${column.key}`, label: column.headerGroup, group: true, span: 1 });
+      } else {
+        cells.push({ key: column.key, label: column.label, group: false, span: 1, column });
+      }
+    }
+    return cells;
+  }
+
+  /** Columnas que van en la segunda fila de la cabecera agrupada. */
+  get groupedColumns(): DocumentsRecordsColumn[] {
+    return this.columns.filter((column) => !!column.headerGroup);
+  }
+
+  alignClass(column: DocumentsRecordsColumn): string {
+    return column.align === 'right' ? 'text-right' : column.align === 'center' ? 'text-center' : 'text-left';
+  }
+
+  /** Línea vertical al inicio de cada grupo y en la columna que sigue a un grupo (solo con cabecera agrupada). */
+  dividerClass(column: DocumentsRecordsColumn): string {
+    if (!this.hasHeaderGroups) return '';
+    const index = this.columns.findIndex((c) => c.key === column.key);
+    const previous = index > 0 ? this.columns[index - 1] : null;
+    const startsGroup = !!column.headerGroup && previous?.headerGroup !== column.headerGroup;
+    const followsGroup = !column.headerGroup && !!previous?.headerGroup;
+    return startsGroup || followsGroup ? 'border-l border-[var(--sys-color-divider-strong)]' : '';
+  }
+
   private readonly notificationsState = inject(NotificationsStateService);
 
   @Input() activeTab: DocumentsRecordsTab = 'documents';
