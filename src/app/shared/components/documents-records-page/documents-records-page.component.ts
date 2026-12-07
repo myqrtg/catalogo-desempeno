@@ -426,6 +426,8 @@ export class DocumentsRecordsPageComponent implements OnChanges {
   /** Igual que `documentsQueryChange`, para la pestaña Registros (`serverRecordsQuery`). */
   @Output() recordsQueryChange = new EventEmitter<DocumentsQuery>();
   @Input() loading = false;
+  /** Con `recordHistoryKind: 'externo'`: el ícono de historial de una fila de Registros emite la fila y el panel lo pinta la página del proceso. */
+  @Output() recordHistoryRequested = new EventEmitter<DocumentsRecordsRow>();
 
   // Config efectivo con reglas de rol aplicadas automáticamente
   get effectiveConfig(): DocumentsRecordsConfig {
@@ -440,6 +442,17 @@ export class DocumentsRecordsPageComponent implements OnChanges {
     }
 
     const roleMode = this.documentsRecordsRoleMode;
+
+    // Proceso con flujo propio en memoria (prototipo): sus propios estados y sin Verificar masivo, que
+    // usaría el backend de solicitudes.
+    if (roleMode === 'creator' && this.config.flujoPropio) {
+      const estados = this.config.statusFilterOptions;
+      return {
+        ...this.config,
+        accionPrincipal: undefined,
+        documentRows: this.config.documentRows.filter(r => estados.includes(String(r['status'] ?? ''))),
+      };
+    }
 
     if (roleMode === 'creator') {
       return {
@@ -963,6 +976,12 @@ export class DocumentsRecordsPageComponent implements OnChanges {
   toggleCreateDocumentPopover(): void {
     this.closeToolbarMenus();
     this.createDocumentPopoverOpen = !this.createDocumentPopoverOpen;
+    // Ya se está en el proceso: si ofrece un único documento, va preseleccionado y solo falta el tipo de acción.
+    const documentos = this.effectiveConfig.createDocumentOptions[0]?.documents ?? [];
+    if (this.createDocumentPopoverOpen && !this.createDocumentDocument && documentos.length === 1) {
+      this.createDocumentDocument = documentos[0];
+      this.createDocumentActionType = '';
+    }
   }
 
   closeCreateDocumentPopover(): void {
@@ -1147,6 +1166,11 @@ export class DocumentsRecordsPageComponent implements OnChanges {
 
   openHistory(row: DocumentsRecordsRow): void {
     this.closeToolbarMenus();
+
+    if (this.activeTab === 'records' && this.effectiveConfig.recordHistoryKind === 'externo') {
+      this.recordHistoryRequested.emit(row);
+      return;
+    }
 
     // Con `recordHistoryKind: 'documento'`, el historial de un registro es el de la solicitud que lo creó (su `linkRoute`).
     if (this.activeTab === 'records' && this.effectiveConfig.recordHistoryKind !== 'documento') {

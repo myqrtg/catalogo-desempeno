@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, computed, effect, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, computed, effect, inject, signal } from '@angular/core';
 
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
 import { RadioComponent } from '../../../../../shared/ui/radio/radio.component';
@@ -11,6 +11,8 @@ import { CatalogColumn, CatalogRow, CatalogSelectionModalComponent } from './cat
 import { TextAutocompleteComponent } from './text-autocomplete.component';
 import { INDICADORES_DEMO, IndicadorDemo } from './indicadores-demo';
 import { SUGERENCIAS_METODO_CALCULO } from './metodo-calculo.sugerencias';
+import { UnidadesMedidaStore } from '../../../unidades-medida/state/unidades-medida.store';
+import { FuentesDatosStore } from '../../../fuentes-datos/state/fuentes-datos.store';
 
 /** Sugerencias de autocompletado para el nombre del indicador (datos de ejemplo del taller). */
 const NOMBRES_INDICADOR: string[] = [
@@ -389,15 +391,11 @@ export class IndicadorDesempenoDetalleComponent {
     this.fuenteDatos.set(null);
   }
 
-  // Fuente de datos: selección del Catálogo de Fuentes de Datos (Administrador de Catálogos), filtrada por el tipo.
+  // Fuente de datos: lista vigente del Catálogo de fuentes de datos, filtrada por el tipo marcado (RN-GEN-051).
   // Cada fuente del catálogo tiene registrado un único tipo; se elige una sola fuente por indicador.
-  private readonly catalogoFuentes: { id: string; codigo: string; nombre: string; tipo: string }[] = [
-    { id: 'fd-1', codigo: '3033255', nombre: 'Encuesta Demográfica y de Salud Familiar (ENDES)', tipo: 'INEI' },
-    { id: 'fd-2', codigo: '3033256', nombre: 'Encuesta Nacional de Programas Presupuestales (ENAPRES)', tipo: 'INEI' },
-    { id: 'fd-3', codigo: '3033257', nombre: 'Sistema Integrado Judicial (SIJ)', tipo: 'Registros Administrativos' },
-    { id: 'fd-4', codigo: '3033258', nombre: 'Reporte informático SIPA PEPA - Dirección de Pesca Artesanal', tipo: 'Registros Administrativos' },
-    { id: 'fd-5', codigo: '3033259', nombre: 'Sistema de Información HIS - MINSA / Proyecciones de población - INEI', tipo: 'Ambos' },
-  ];
+  private readonly fuentesStore = inject(FuentesDatosStore);
+  private readonly catalogoFuentes = computed(() =>
+    this.fuentesStore.vigentes().map((f) => ({ id: f.id, codigo: f.codigo, nombre: f.nombre, tipo: f.tipo as string })));
   readonly fuenteDatos = signal<CatalogRow | null>(null);
   readonly modalFuenteDatos = signal(false);
   readonly columnasFuenteDatos: CatalogColumn[] = [
@@ -405,13 +403,13 @@ export class IndicadorDesempenoDetalleComponent {
     { key: 'nombre', label: 'Nombre fuente de datos' },
   ];
   readonly filasFuenteDatos = computed<CatalogRow[]>(() =>
-    this.catalogoFuentes.filter((f) => f.tipo === this.tipoFuente()).map((f) => ({ id: f.id, codigo: f.codigo, nombre: f.nombre })));
+    this.catalogoFuentes().filter((f) => f.tipo === this.tipoFuente()).map((f) => ({ id: f.id, codigo: f.codigo, nombre: f.nombre })));
   readonly fuenteDatosId = computed(() => this.fuenteDatos()?.['id'] ?? null);
   abrirModalFuenteDatos(): void {
     this.modalFuenteDatos.set(true);
   }
   onFuenteDatosAceptado(id: string): void {
-    const f = this.catalogoFuentes.find((o) => o.id === id);
+    const f = this.catalogoFuentes().find((o) => o.id === id);
     this.fuenteDatos.set(f ? { id: f.id, codigo: f.codigo, nombre: f.nombre } : null);
     this.modalFuenteDatos.set(false);
   }
@@ -498,13 +496,15 @@ export class IndicadorDesempenoDetalleComponent {
     { value: 'economia', label: '4. Economía' },
   ];
 
-  // Unidades de medida: las mismas opciones para cualquier dimensión de desempeño.
-  private readonly unidadesMedida: string[] = ['Porcentaje', 'Tasa', 'Índice'];
+  // Unidades de medida: lista vigente del Catálogo de unidades de medida (RN-GEN-051), la misma para cualquier dimensión.
+  private readonly unidadesStore = inject(UnidadesMedidaStore);
+  private readonly unidadesMedida = computed(() => this.unidadesStore.vigentes().map((u) => u.nombre));
 
   readonly opcUnidad = computed(() =>
-    this.dimension() ? this.unidadesMedida.map((v) => ({ value: v, label: v })) : [],
+    this.dimension() ? this.unidadesMedida().map((v) => ({ value: v, label: v })) : [],
   );
-  readonly opcPeriodicidad = ['Anual', 'Semestral', 'Trimestral'].map((v) => ({ value: v, label: v }));
+  // Periodicidad del indicador: por ahora la lista vigente tiene un único valor, «Anual» (Estructura de Datos ítem 19, RN-GEN-030).
+  readonly opcPeriodicidad = ['Anual'].map((v) => ({ value: v, label: v }));
   readonly opcNivelResponsable = ['Nacional', 'Regional'].map((v) => ({ value: v, label: v }));
   // Catálogos de la desagregación geográfica (departamentos, área y periodicidad numeradas).
   readonly ambitosGeograficos = [
@@ -755,7 +755,7 @@ export class IndicadorDesempenoDetalleComponent {
     this.denominador.set(ind.denominador);
     this.formula.set(ind.formula);
     this.tipoFuente.set(ind.tipoFuente);
-    const fd = this.catalogoFuentes.find((f) => f.nombre === ind.fuenteDatos);
+    const fd = this.catalogoFuentes().find((f) => ind.fuenteDatos.startsWith(f.nombre));
     this.fuenteDatos.set(fd ? { id: fd.id, codigo: fd.codigo, nombre: fd.nombre } : null);
     this.limitacion.set(ind.limitacion);
     this.supuestos.set(ind.supuestos);

@@ -4785,6 +4785,11 @@ export const MANIFIESTO_UI_KIT: readonly FichaComponente[] = [
         "descripcion": "Consulta remota de la pestaña Documentos (solo si la config declara `serverQuery`): se emite al confirmar la búsqueda (Enter/lupa), al cambiar de página y al cambiar el tamaño de página. El padre la resuelve contra el backend y devuelve `documentRows` ya filtrados y paginados."
       },
       {
+        "nombre": "recordHistoryRequested",
+        "tipo": "DocumentsRecordsRow",
+        "descripcion": "Con `recordHistoryKind: 'externo'`: el ícono de historial de una fila de Registros emite la fila y el panel lo pinta la página del proceso."
+      },
+      {
         "nombre": "recordsQueryChange",
         "tipo": "DocumentsQuery",
         "descripcion": "Igual que `documentsQueryChange`, para la pestaña Registros (`serverRecordsQuery`)."

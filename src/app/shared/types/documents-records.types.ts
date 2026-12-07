@@ -37,6 +37,11 @@ export type DocumentsRecordsColumn = {
   widthClass?: string;
   align?: 'left' | 'right' | 'center';
   kind?: 'text' | 'document-link' | 'flow-status' | 'record-status';
+  /**
+   * Encabezado agrupado: las columnas contiguas con el mismo `headerGroup` comparten una celda superior con ese texto
+   * (p. ej. «Vigencia» sobre Estado, Fecha desde y Fecha hasta). Si ninguna columna lo usa, la cabecera es de una fila.
+   */
+  headerGroup?: string;
 };
 
 export type DocumentsRecordsFilterOption = {
@@ -87,8 +92,9 @@ export type DocumentsRecordsConfig = {
   recordTrackKey: string;
   recordHistoryDocumentLabel: string;
   /** Variante del panel "Historial del registro" de la pestaña Registros:
-   *  'cuenta' (default, plan de cuentas) o 'asiento' (asiento de ajuste). */
-  recordHistoryKind?: 'cuenta' | 'asiento' | 'documento';
+   *  'cuenta' (default, plan de cuentas), 'asiento' (asiento de ajuste), 'documento' (historial de la solicitud que lo
+   *  creó) o 'externo' (la página emite `recordHistoryRequested` y pinta su propio panel). */
+  recordHistoryKind?: 'cuenta' | 'asiento' | 'documento' | 'externo';
   // Filtros para tab Documentos
   statusFilterOptions: string[];
   actionTypeFilterOptions: string[];
@@ -109,6 +115,11 @@ export type DocumentsRecordsConfig = {
   // 'verificar' = rol CREADOR (selecciona Elaborados y verifica)
   // 'aprobar'   = rol APROBADOR (selecciona Verificados y aprueba)
   accionPrincipal?: 'verificar' | 'aprobar';
+  /**
+   * Proceso con flujo propio y estado en memoria (prototipo, sin backend de solicitudes): para el rol creador
+   * muestra las filas con los estados de `statusFilterOptions` y no ofrece el «Verificar» masivo.
+   */
+  flujoPropio?: boolean;
   /**
    * Proceso de solo consulta: sin botón "+Crear documento" ni acción
    * principal (Verificar/Aprobar), y sin filtrar las filas por los

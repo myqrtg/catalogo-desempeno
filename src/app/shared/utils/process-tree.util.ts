@@ -63,21 +63,76 @@ export const DEFAULT_PROCESS_TREE: ProcessMenuNode[] = [
           { id: 'catalogo-actividades', label: 'Catálogo de actividades', comingSoon: true },
           { id: 'catalogo-ambito-institucional', label: 'Catálogo de ámbito institucional', comingSoon: true },
           {
-            id: 'catalogo-indicadores-desempeno',
-            label: 'Catálogo de indicadores de desempeño',
+            // Grupo del indicador de desempeño: el catálogo principal y sus catálogos auxiliares, que administra el
+            // Rol Creador con perfil DCGP-DGPP.
+            id: 'grupo-indicadores-desempeno',
+            label: 'Indicadores de desempeño',
+            expanded: true,
             comingSoon: true,
-            selected: true,
-            // Documento que ofrece el panel «Crear documento» al elegir este proceso, con sus tipos de acción.
-            createRoute: '/procesos/catalogo-indicadores-desempeno/solicitud',
-            documentOptions: ['Solicitud de indicadores de desempeño'],
-            documentCreateOptions: [
+            children: [
               {
-                label: 'Solicitud de indicadores de desempeño',
-                route: '/procesos/catalogo-indicadores-desempeno/solicitud',
-                actionTypes: ['Creación', 'Modificación', 'Anulación'],
+                id: 'catalogo-indicadores-desempeno',
+                label: 'Catálogo de indicadores de desempeño',
+                comingSoon: true,
+                selected: true,
+                // Documento que ofrece el panel «Crear documento» al elegir este proceso, con sus tipos de acción.
+                createRoute: '/procesos/catalogo-indicadores-desempeno/solicitud',
+                // También ofrece los documentos de sus catálogos auxiliares (Creación y Modificación, sin Anulación).
+                documentOptions: [
+                  'Solicitud de indicadores de desempeño',
+                  'Solicitud de catálogo de unidades de medida',
+                  'Solicitud de catálogo de fuentes de datos',
+                ],
+                documentCreateOptions: [
+                  {
+                    label: 'Solicitud de indicadores de desempeño',
+                    route: '/procesos/catalogo-indicadores-desempeno/solicitud',
+                    actionTypes: ['Creación', 'Modificación', 'Anulación'],
+                  },
+                  {
+                    label: 'Solicitud de catálogo de unidades de medida',
+                    route: '/procesos/catalogo-unidades-medida/solicitud',
+                    actionTypes: ['Creación', 'Modificación'],
+                  },
+                  {
+                    label: 'Solicitud de catálogo de fuentes de datos',
+                    route: '/procesos/catalogo-fuentes-datos/solicitud',
+                    actionTypes: ['Creación', 'Modificación'],
+                  },
+                ],
+                actionTypeOptions: ['Creación', 'Modificación', 'Anulación'],
+              },
+              {
+                id: 'catalogo-unidades-medida',
+                label: 'Catálogo de unidades de medida',
+                moduleRoute: '/procesos/catalogo-unidades-medida',
+                createRoute: '/procesos/catalogo-unidades-medida/solicitud',
+                documentOptions: ['Solicitud de catálogo de unidades de medida'],
+                documentCreateOptions: [
+                  {
+                    label: 'Solicitud de catálogo de unidades de medida',
+                    route: '/procesos/catalogo-unidades-medida/solicitud',
+                    actionTypes: ['Creación', 'Modificación'],
+                  },
+                ],
+                actionTypeOptions: ['Creación', 'Modificación'],
+              },
+              {
+                id: 'catalogo-fuentes-datos',
+                label: 'Catálogo de fuentes de datos',
+                moduleRoute: '/procesos/catalogo-fuentes-datos',
+                createRoute: '/procesos/catalogo-fuentes-datos/solicitud',
+                documentOptions: ['Solicitud de catálogo de fuentes de datos'],
+                documentCreateOptions: [
+                  {
+                    label: 'Solicitud de catálogo de fuentes de datos',
+                    route: '/procesos/catalogo-fuentes-datos/solicitud',
+                    actionTypes: ['Creación', 'Modificación'],
+                  },
+                ],
+                actionTypeOptions: ['Creación', 'Modificación'],
               },
             ],
-            actionTypeOptions: ['Creación', 'Modificación', 'Anulación'],
           },
           { id: 'catalogo-productos', label: 'Catálogo de productos', comingSoon: true },
           { id: 'catalogo-programas-presupuestales', label: 'Catálogo de programas presupuestales', comingSoon: true },
