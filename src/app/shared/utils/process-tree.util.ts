@@ -63,21 +63,31 @@ export const DEFAULT_PROCESS_TREE: ProcessMenuNode[] = [
           { id: 'catalogo-actividades', label: 'Catálogo de actividades', comingSoon: true },
           { id: 'catalogo-ambito-institucional', label: 'Catálogo de ámbito institucional', comingSoon: true },
           {
-            id: 'catalogo-indicadores-desempeno',
-            label: 'Catálogo de indicadores de desempeño',
+            id: 'indicadores-desempeno',
+            label: 'Indicadores de desempeño',
             comingSoon: true,
-            selected: true,
-            // Documento que ofrece el panel «Crear documento» al elegir este proceso, con sus tipos de acción.
-            createRoute: '/procesos/catalogo-indicadores-desempeno/solicitud',
-            documentOptions: ['Solicitud de indicadores de desempeño'],
-            documentCreateOptions: [
+            expanded: true,
+            children: [
               {
-                label: 'Solicitud de indicadores de desempeño',
-                route: '/procesos/catalogo-indicadores-desempeno/solicitud',
-                actionTypes: ['Creación', 'Modificación', 'Anulación'],
+                id: 'catalogo-indicadores-desempeno',
+                label: 'Catálogo de indicadores de desempeño',
+                comingSoon: true,
+                selected: true,
+                // Documento que ofrece el panel «Crear documento» al elegir este proceso, con sus tipos de acción.
+                createRoute: '/procesos/catalogo-indicadores-desempeno/solicitud',
+                documentOptions: ['Solicitud de indicadores de desempeño'],
+                documentCreateOptions: [
+                  {
+                    label: 'Solicitud de indicadores de desempeño',
+                    route: '/procesos/catalogo-indicadores-desempeno/solicitud',
+                    actionTypes: ['Creación', 'Modificación', 'Anulación'],
+                  },
+                ],
+                actionTypeOptions: ['Creación', 'Modificación', 'Anulación'],
               },
+              { id: 'catalogo-unidades-medida', label: 'Catálogo de unidades de medida', comingSoon: true },
+              { id: 'catalogo-fuentes-datos', label: 'Catálogo de fuentes de datos', comingSoon: true },
             ],
-            actionTypeOptions: ['Creación', 'Modificación', 'Anulación'],
           },
           { id: 'catalogo-productos', label: 'Catálogo de productos', comingSoon: true },
           { id: 'catalogo-programas-presupuestales', label: 'Catálogo de programas presupuestales', comingSoon: true },
