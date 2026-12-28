@@ -263,48 +263,37 @@
       }
     </section>
 
-    <!-- ── Vigencia ── -->
-    <section class="flex flex-col rounded-siaf-sm border border-[var(--sys-color-divider-strong)] bg-surface">
-      <button
-        class="flex w-full items-center gap-siaf-sm px-siaf-md py-siaf-sm text-left transition hover:bg-surface-muted focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--sys-color-border-states-focus)]"
-        type="button"
-        [attr.aria-expanded]="seccionAbierta() === 'vigencia'"
-        (click)="toggleSeccion('vigencia')"
-      >
-        <siaf-icon [name]="seccionAbierta() === 'vigencia' ? 'expand_less' : 'expand_more'" [size]="24" />
-        <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Vigencia</h3>
-      </button>
-      @if (seccionAbierta() === 'vigencia') {
-        <div class="flex flex-col gap-siaf-lg border-t border-[var(--sys-color-divider-default)] p-siaf-md">
-          <!-- Vigencia en procesos -->
-          <div class="flex flex-col gap-siaf-md">
-            <h4 class="m-0 text-sm font-bold text-text">Vigencia en procesos</h4>
-            <siaf-radio-group label="Programación (P)" name="programacion" [inline]="true" [required]="true" [disabled]="bloqueado('otros')" [options]="opcSiNo" [value]="programacion()" (valueChange)="programacion.set($event)" />
-            <siaf-radio-group label="Gestión (G)" name="gestion" [inline]="true" [required]="true" [disabled]="bloqueado('otros')" [options]="opcSiNo" [value]="gestion()" (valueChange)="gestion.set($event)" />
-            <siaf-radio-group label="Evaluación (E)" name="evaluacion" [inline]="true" [required]="true" [disabled]="true" [options]="opcSiNo" [value]="evaluacion()" />
-          </div>
-
-          <!-- Medición (asignada al aceptar) -->
-          <div class="flex flex-col gap-siaf-md">
-            <h4 class="m-0 text-sm font-bold text-text">Medición</h4>
-            <div class="grid gap-x-siaf-xl gap-y-siaf-md md:grid-cols-2">
-              <siaf-input label="Año de inicio de medición" [required]="true" [disabled]="true" [value]="'----'" hint="Será asignada cuando se acepte el requerimiento de solicitud" />
-              <siaf-input label="Año de fin de medición" [required]="true" [disabled]="bloqueado('anioFin') || !esModificacion()" [value]="anioFinMedicion()" (valueChange)="anioFinMedicion.set($any($event))" hint="Será asignada cuando se acepte el requerimiento de solicitud" />
-            </div>
-          </div>
-
-          <!-- Vigencia (asignada al aceptar) -->
-          <div class="flex flex-col gap-siaf-md">
-            <h4 class="m-0 text-sm font-bold text-text">Vigencia del indicador</h4>
-            <siaf-radio-group label="Estado" name="estado-vigencia" [inline]="true" [disabled]="true" [options]="opcSiNo" [value]="estadoVigencia()" />
-            <div class="grid gap-x-siaf-xl gap-y-siaf-md md:grid-cols-2">
-              <siaf-input label="Fecha desde" [required]="true" [disabled]="true" [value]="'--/--/----'" hint="Será asignada cuando se acepte el requerimiento de solicitud" />
-              <siaf-input label="Fecha hasta" [disabled]="true" [value]="fechaHasta()" />
-            </div>
-          </div>
+    <!-- ── Vigencia (fuera del acordeón, como la pantalla de referencia) ── -->
+    <div class="flex flex-col gap-siaf-lg pt-siaf-sm">
+      <!-- Vigencia en procesos -->
+      <div class="flex flex-col gap-siaf-md">
+        <h3 class="m-0 text-sm font-bold uppercase tracking-[0.02px] text-text">Vigencia en procesos</h3>
+        <div class="grid gap-x-siaf-xl gap-y-siaf-md md:grid-cols-3">
+          <siaf-radio-group label="Programación (P)" name="programacion" [inline]="true" [required]="true" [disabled]="bloqueado('otros')" [options]="opcSiNo" [value]="programacion()" (valueChange)="programacion.set($event)" />
+          <siaf-radio-group label="Gestión (G)" name="gestion" [inline]="true" [required]="true" [disabled]="bloqueado('otros')" [options]="opcSiNo" [value]="gestion()" (valueChange)="gestion.set($event)" />
+          <siaf-radio-group label="Evaluación (E)" name="evaluacion" [inline]="true" [required]="true" [disabled]="true" [options]="opcSiNo" [value]="evaluacion()" />
         </div>
-      }
-    </section>
+      </div>
+
+      <!-- Medición (asignada al aceptar) -->
+      <div class="flex flex-col gap-siaf-md">
+        <h3 class="m-0 text-sm font-bold uppercase tracking-[0.02px] text-text">Medición</h3>
+        <div class="grid gap-x-siaf-xl gap-y-siaf-md md:grid-cols-2">
+          <siaf-input label="Año de inicio de medición" [required]="true" [disabled]="true" [value]="'----'" hint="Será asignada cuando se acepte el requerimiento de solicitud" />
+          <siaf-input label="Año de fin de medición" [required]="true" [disabled]="bloqueado('anioFin') || !esModificacion()" [value]="anioFinMedicion()" (valueChange)="anioFinMedicion.set($any($event))" hint="Será asignada cuando se acepte el requerimiento de solicitud" />
+        </div>
+      </div>
+
+      <!-- Vigencia (asignada al aceptar) -->
+      <div class="flex flex-col gap-siaf-md">
+        <h3 class="m-0 text-sm font-bold uppercase tracking-[0.02px] text-text">Vigencia</h3>
+        <div class="grid items-start gap-x-siaf-xl gap-y-siaf-md md:grid-cols-[auto_1fr_1fr]">
+          <siaf-radio-group label="Estado" name="estado-vigencia" [inline]="true" [disabled]="true" [options]="opcSiNo" [value]="estadoVigencia()" />
+          <siaf-input label="Fecha desde" [required]="true" [disabled]="true" [value]="'--/--/----'" hint="Será asignada cuando se acepte el requerimiento de solicitud" />
+          <siaf-input label="Fecha hasta" [disabled]="true" [value]="fechaHasta()" />
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ════ DOCUMENTO DE SUSTENTO (siempre visible, al final) ════ -->
