@@ -1133,8 +1133,8 @@ export class IndicadorDesempenoRequestComponent {
     } else {
       this.correlativo += 1;
       const id = this.correlativo;
-      const codigo = resumen.codigo || String(this.correlativo).padStart(4, '0');
-      this.registros.update((r) => [...r, { ...resumen, codigo, id }]);
+      // El código del indicador aún no se genera al aceptar: la columna queda vacía.
+      this.registros.update((r) => [...r, { ...resumen, codigo: '', id }]);
     }
     this.registroEnEdicion.set(null);
     this.mostrandoForm.set(false);
