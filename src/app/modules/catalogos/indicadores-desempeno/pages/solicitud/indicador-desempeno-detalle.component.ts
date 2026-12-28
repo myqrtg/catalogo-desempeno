@@ -317,7 +317,7 @@ export class IndicadorDesempenoDetalleComponent {
     denominador: this.denominador(),
     formula: this.formula(),
     tipoFuente: this.tipoFuente(),
-    fuenteDatos: this.fuenteDatos()?.['nombre'] ?? '',
+    fuenteDatos: this.fuentesConcatenadas(),
     alcance: this.alcanceGeografico(),
     nivelResponsable: this.nivelResponsable(),
   }));
@@ -394,39 +394,48 @@ export class IndicadorDesempenoDetalleComponent {
   /** La fuente depende del tipo: al cambiar el tipo se limpia la fuente elegida. */
   onTipoFuenteChange(valor: string): void {
     this.tipoFuente.set(valor);
-    this.fuenteDatos.set(null);
+    this.fuentesDatos.set([]);
   }
 
   // Fuente de datos: lista vigente del Catálogo de fuentes de datos, filtrada por el tipo marcado (RN-GEN-051).
-  // Cada fuente del catálogo tiene registrado un único tipo; se elige una sola fuente por indicador.
+  // N° 30/32/25: el cálculo de un indicador puede requerir más de una fuente, así que se eligen una o varias
+  // (del tipo marcado) y se guardan y muestran concatenadas, conservando el código de cada una.
   private readonly fuentesStore = inject(FuentesDatosStore);
   private readonly catalogoFuentes = computed(() =>
     this.fuentesStore.vigentes().map((f) => ({ id: f.id, codigo: f.codigo, nombre: f.nombre, tipo: f.tipo as string })));
-  readonly fuenteDatos = signal<CatalogRow | null>(null);
-  readonly modalFuenteDatos = signal(false);
-  readonly columnasFuenteDatos: CatalogColumn[] = [
-    { key: 'codigo', label: 'Código fuente de datos', widthClass: 'w-[220px]' },
-    { key: 'nombre', label: 'Nombre fuente de datos' },
-  ];
+  readonly fuentesDatos = signal<CatalogRow[]>([]);
   readonly filasFuenteDatos = computed<CatalogRow[]>(() =>
     this.catalogoFuentes().filter((f) => f.tipo === this.tipoFuente()).map((f) => ({ id: f.id, codigo: f.codigo, nombre: f.nombre })));
-  readonly fuenteDatosId = computed(() => this.fuenteDatos()?.['id'] ?? null);
+  readonly fuentesDatosIds = computed(() => this.fuentesDatos().map((f) => f['id'] as string));
+  /** Texto concatenado de las fuentes elegidas, con el código por fuente: «COD1. NOMBRE1; COD2. NOMBRE2». */
+  readonly fuentesConcatenadas = computed(() => this.fuentesDatos().map((f) => `${f['codigo']}. ${f['nombre']}`).join('; '));
   /** Opciones del select «Fuente de datos» del diccionario: las mismas fuentes disponibles arriba (según el tipo elegido). */
   readonly opcFuenteDatosDicc = computed(() =>
     this.filasFuenteDatos().map((f) => ({ value: f['nombre'], label: f['nombre'] })));
   /** Opciones del desplegable «Fuente de datos» (sección Definición): fuentes vigentes del tipo elegido, por id. */
   readonly opcFuenteDatos = computed(() =>
     this.filasFuenteDatos().map((f) => ({ value: f['id'] as string, label: f['nombre'] as string })));
-  abrirModalFuenteDatos(): void {
-    this.modalFuenteDatos.set(true);
-  }
-  onFuenteDatosAceptado(id: string): void {
-    const f = this.catalogoFuentes().find((o) => o.id === id);
-    this.fuenteDatos.set(f ? { id: f.id, codigo: f.codigo, nombre: f.nombre } : null);
-    this.modalFuenteDatos.set(false);
+  /** N° 30/32/25 (RN-GEN-051): el indicador puede usar una o más fuentes de datos (del tipo marcado). */
+  onFuentesDatosChange(ids: string[]): void {
+    const sel = ids
+      .map((id) => this.catalogoFuentes().find((o) => o.id === id))
+      .filter((f): f is NonNullable<typeof f> => !!f)
+      .map((f) => ({ id: f.id, codigo: f.codigo, nombre: f.nombre }));
+    this.fuentesDatos.set(sel);
   }
   limpiarFuenteDatos(): void {
-    this.fuenteDatos.set(null);
+    this.fuentesDatos.set([]);
+  }
+  /** Reconstruye las fuentes elegidas desde su texto concatenado («código. nombre; …») o un nombre suelto (demo). */
+  private parseFuentes(texto: string): CatalogRow[] {
+    if (!texto) return [];
+    return texto
+      .split(';')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((seg) => this.catalogoFuentes().find((f) => seg === `${f.codigo}. ${f.nombre}` || seg.startsWith(`${f.codigo}.`) || seg.startsWith(f.nombre)))
+      .filter((f): f is NonNullable<typeof f> => !!f)
+      .map((f) => ({ id: f.id, codigo: f.codigo, nombre: f.nombre }));
   }
   readonly limitacion = signal('');
   readonly supuestos = signal('');
@@ -622,7 +631,7 @@ export class IndicadorDesempenoDetalleComponent {
   }
   readonly estadoDefinicion = computed(() => {
     const campos = [this.dimension(), this.unidadMedida(), this.sentido(), this.periodicidad(), this.tipoFuente(), this.formula()];
-    const lleno = campos.filter((c) => this.lleno(c)).length + (this.fuenteDatos() ? 1 : 0);
+    const lleno = campos.filter((c) => this.lleno(c)).length + (this.fuentesDatos().length ? 1 : 0);
     return this.estadoSeccion(lleno, 7);
   });
   readonly estadoConsideraciones = computed(() => {
@@ -667,7 +676,7 @@ export class IndicadorDesempenoDetalleComponent {
       && req(this.nombre())
       && req(this.nivelMedicion()) && req(this.dimension()) && req(this.unidadMedida()) && req(this.sentido())
       && req(this.formula())
-      && req(this.tipoFuente()) && !!this.fuenteDatos()
+      && req(this.tipoFuente()) && this.fuentesDatos().length > 0
       && req(this.limitacion()) && req(this.supuestos()) && req(this.precisiones())
       && req(this.periodicidad())
       && req(this.alcanceGeografico()) && req(this.nivelResponsable())
@@ -726,7 +735,7 @@ export class IndicadorDesempenoDetalleComponent {
       denominador: this.tipoCalculo() === 'otro' ? '' : mayus(this.denominador().trim()),
       formula: this.tipoCalculo() === 'otro' ? mayus(this.formula().trim()) : '',
       tipoFuente: this.tipoFuente(),
-      fuenteDatos: this.fuenteDatos()?.['nombre'] ?? '',
+      fuenteDatos: this.fuentesConcatenadas(),
       limitacion: mayus(this.limitacion().trim()),
       supuestos: mayus(this.supuestos().trim()),
       precisiones: mayus(this.precisiones().trim()),
@@ -862,8 +871,7 @@ export class IndicadorDesempenoDetalleComponent {
     this.denominador.set(ind.denominador);
     this.formula.set(ind.formula);
     this.tipoFuente.set(ind.tipoFuente);
-    const fd = this.catalogoFuentes().find((f) => ind.fuenteDatos.startsWith(f.nombre));
-    this.fuenteDatos.set(fd ? { id: fd.id, codigo: fd.codigo, nombre: fd.nombre } : null);
+    this.fuentesDatos.set(this.parseFuentes(ind.fuenteDatos));
     this.limitacion.set(ind.limitacion);
     this.supuestos.set(ind.supuestos);
     this.precisiones.set(ind.precisiones);
@@ -912,8 +920,7 @@ export class IndicadorDesempenoDetalleComponent {
     this.denominador.set(r.denominador);
     this.formula.set(r.formula);
     this.tipoFuente.set(r.tipoFuente);
-    const fd = this.catalogoFuentes().find((f) => f.nombre === r.fuenteDatos);
-    this.fuenteDatos.set(fd ? { id: fd.id, codigo: fd.codigo, nombre: fd.nombre } : null);
+    this.fuentesDatos.set(this.parseFuentes(r.fuenteDatos));
     this.limitacion.set(r.limitacion);
     this.supuestos.set(r.supuestos);
     this.precisiones.set(r.precisiones);

@@ -133,7 +133,7 @@
             <siaf-radio-group label="Sentido del indicador" name="sentido" [inline]="true" [required]="true" [disabled]="bloqueado('otros')" [options]="opcSentido" [value]="sentido()" (valueChange)="sentido.set($event)" />
             <siaf-input label="Periodicidad" type="select" placeholder="Seleccione" [uppercase]="true" [required]="true" [disabled]="bloqueado('periodicidad')" [options]="opcPeriodicidad" [value]="periodicidad()" (valueChange)="periodicidad.set($any($event))" />
             <siaf-input label="Tipo de Fuente de Datos" type="select" placeholder="Seleccione" [uppercase]="true" [required]="true" [disabled]="bloqueado('otros')" [options]="opcTipoFuente" [value]="tipoFuente()" (valueChange)="onTipoFuenteChange($any($event))" />
-            <siaf-input label="Fuente de datos" type="select" placeholder="Seleccione" [uppercase]="true" [required]="true" [disabled]="!tipoFuente() || bloqueado('otros')" [options]="opcFuenteDatos()" [value]="fuenteDatosId() ?? ''" (valueChange)="onFuenteDatosAceptado($any($event))" />
+            <siaf-input label="Fuente de datos" type="select-multiple" placeholder="Seleccione" [uppercase]="true" [required]="true" [disabled]="!tipoFuente() || bloqueado('otros')" [options]="opcFuenteDatos()" [value]="fuentesDatosIds()" (valueChange)="onFuentesDatosChange($any($event))" />
           </div>
           <siaf-text-autocomplete [multiline]="true" label="Método de cálculo" [uppercase]="true" [required]="true" [disabled]="bloqueado('otros')" [maxlength]="4000" [suggestions]="sugerenciasMetodoCalculo" [value]="formula()" (valueChange)="formula.set($event)" />
         </div>
