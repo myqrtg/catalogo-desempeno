@@ -112,13 +112,13 @@
       <button
         class="flex w-full items-center gap-siaf-sm px-siaf-md py-siaf-sm text-left transition hover:bg-surface-muted focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--sys-color-border-states-focus)]"
         type="button"
-        [attr.aria-expanded]="seccionAbierta() === 'definicion'"
+        [attr.aria-expanded]="estaAbierta('definicion')"
         (click)="toggleSeccion('definicion')"
       >
-        <siaf-icon [name]="seccionAbierta() === 'definicion' ? 'expand_less' : 'expand_more'" [size]="24" />
+        <siaf-icon [name]="estaAbierta('definicion') ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Definición del indicador</h3>
       </button>
-      @if (seccionAbierta() === 'definicion') {
+      @if (estaAbierta('definicion')) {
         <div class="flex flex-col gap-siaf-md border-t border-[var(--sys-color-divider-default)] p-siaf-md">
           <div class="grid items-start gap-x-siaf-xl gap-y-siaf-md md:grid-cols-2">
             <siaf-input label="Dimensión de desempeño" type="select" placeholder="Seleccione" [uppercase]="true" [required]="true" [disabled]="bloqueado('otros')" [options]="opcDimension" [value]="dimension()" (valueChange)="onDimensionChange($any($event))" />
@@ -138,13 +138,13 @@
       <button
         class="flex w-full items-center gap-siaf-sm px-siaf-md py-siaf-sm text-left transition hover:bg-surface-muted focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--sys-color-border-states-focus)]"
         type="button"
-        [attr.aria-expanded]="seccionAbierta() === 'consideraciones'"
+        [attr.aria-expanded]="estaAbierta('consideraciones')"
         (click)="toggleSeccion('consideraciones')"
       >
-        <siaf-icon [name]="seccionAbierta() === 'consideraciones' ? 'expand_less' : 'expand_more'" [size]="24" />
+        <siaf-icon [name]="estaAbierta('consideraciones') ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Consideraciones técnicas</h3>
       </button>
-      @if (seccionAbierta() === 'consideraciones') {
+      @if (estaAbierta('consideraciones')) {
         <div class="flex flex-col gap-siaf-md border-t border-[var(--sys-color-divider-default)] p-siaf-md">
           <siaf-text-autocomplete [multiline]="true" label="Limitación" [uppercase]="true" [required]="true" [disabled]="bloqueado('limitacion')" [maxlength]="1000" [suggestions]="sugerenciasLimitacion()" [value]="limitacion()" (valueChange)="limitacion.set($event)" />
           <siaf-text-autocomplete [multiline]="true" label="Supuesto" [uppercase]="true" [required]="true" [disabled]="bloqueado('supuestos')" [maxlength]="1000" [suggestions]="sugerenciasSupuestos()" [value]="supuestos()" (valueChange)="supuestos.set($event)" />
@@ -158,13 +158,13 @@
       <button
         class="flex w-full items-center gap-siaf-sm px-siaf-md py-siaf-sm text-left transition hover:bg-surface-muted focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--sys-color-border-states-focus)]"
         type="button"
-        [attr.aria-expanded]="seccionAbierta() === 'cobertura'"
+        [attr.aria-expanded]="estaAbierta('cobertura')"
         (click)="toggleSeccion('cobertura')"
       >
-        <siaf-icon [name]="seccionAbierta() === 'cobertura' ? 'expand_less' : 'expand_more'" [size]="24" />
+        <siaf-icon [name]="estaAbierta('cobertura') ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Cobertura y desagregación geográfica</h3>
       </button>
-      @if (seccionAbierta() === 'cobertura') {
+      @if (estaAbierta('cobertura')) {
         <div class="flex flex-col gap-siaf-md border-t border-[var(--sys-color-divider-default)] p-siaf-md">
           <div class="grid items-start gap-x-siaf-xl gap-y-siaf-md md:grid-cols-2">
             <siaf-radio-group label="Alcance geográfico" name="alcance-geografico" [inline]="true" [required]="true" [disabled]="bloqueado('otros')" [options]="opcAlcance" [value]="alcanceGeografico()" (valueChange)="onAlcanceChange($event)" />
@@ -196,13 +196,13 @@
       <button
         class="flex w-full items-center gap-siaf-sm px-siaf-md py-siaf-sm text-left transition hover:bg-surface-muted focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--sys-color-border-states-focus)]"
         type="button"
-        [attr.aria-expanded]="seccionAbierta() === 'sintaxis'"
+        [attr.aria-expanded]="estaAbierta('sintaxis')"
         (click)="toggleSeccion('sintaxis')"
       >
-        <siaf-icon [name]="seccionAbierta() === 'sintaxis' ? 'expand_less' : 'expand_more'" [size]="24" />
+        <siaf-icon [name]="estaAbierta('sintaxis') ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Sintaxis</h3>
       </button>
-      @if (seccionAbierta() === 'sintaxis') {
+      @if (estaAbierta('sintaxis')) {
         <div class="flex flex-col gap-siaf-lg border-t border-[var(--sys-color-divider-default)] p-siaf-md">
           <!-- Diccionario de datos -->
           <div class="flex flex-col gap-siaf-sm">

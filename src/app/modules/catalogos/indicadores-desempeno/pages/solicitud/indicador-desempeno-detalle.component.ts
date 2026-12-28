@@ -617,11 +617,20 @@ export class IndicadorDesempenoDetalleComponent {
   readonly sugValidDescripcion = computed(() => this.conRespaldo(this.indicadoresDelPrograma().flatMap((i) => i.validaciones.map((v) => v.descripcion)), SUG_VALID_DESCRIPCION));
 
   // ── Secciones plegables (acordeón) ────────────────────────────────
-  /** Id de la sección abierta del acordeón; solo una a la vez. `null` = todas plegadas. */
-  readonly seccionAbierta = signal<string | null>(null);
-  /** Abre la sección indicada y cierra las demás; si ya estaba abierta, la pliega. */
+  /** Ids de las secciones abiertas del acordeón. Por defecto todas abiertas; cada una se pliega de forma independiente. */
+  readonly seccionesAbiertas = signal<ReadonlySet<string>>(new Set(['definicion', 'consideraciones', 'cobertura', 'sintaxis']));
+  /** Indica si la sección está abierta. */
+  estaAbierta(id: string): boolean {
+    return this.seccionesAbiertas().has(id);
+  }
+  /** Alterna la sección indicada sin afectar a las demás. */
   toggleSeccion(id: string): void {
-    this.seccionAbierta.update((s) => (s === id ? null : id));
+    this.seccionesAbiertas.update((s) => {
+      const next = new Set(s);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   }
   private lleno(v: string): boolean {
     return !!v && v.trim().length > 0;
