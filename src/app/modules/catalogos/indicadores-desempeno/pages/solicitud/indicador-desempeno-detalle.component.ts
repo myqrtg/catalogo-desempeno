@@ -665,32 +665,11 @@ export class IndicadorDesempenoDetalleComponent {
 
   // ── Aceptar ───────────────────────────────────────────────────────
   /**
-   * Señal que se habilita cuando están completos los campos obligatorios del registro. Es `computed` (no método) para
-   * que el botón «Aceptar» del padre, en contenido proyectado, se actualice de forma fiable al cambiar cualquier campo.
-   * El Código y Medición/Vigencia se asignan al aceptar (no bloquean); Denominador y Área/Periodicidad son opcionales.
+   * Señal que habilita el botón «Aceptar» del padre (contenido proyectado); es `computed` para que se refresque de
+   * forma fiable. En este prototipo de taller el botón queda siempre activo, para poder demostrar el flujo sin llenar
+   * todos los campos obligatorios.
    */
-  readonly aceptarHabilitado = computed<boolean>(() => {
-    // En modificación, el documento ya era válido: «Aceptar» se habilita en cuanto hay un cambio real.
-    if (this.esModificacion()) return this.huboCambio();
-    const req = (v: string) => !!v && v.trim().length > 0;
-    const productoOk = this.nivelMedicion() === '2. Producto' ? !!this.producto() : true;
-    const desagregacionOk = this.desagregaciones().some((f) => req(f.ambito));
-    const diccionarioOk = this.variables().some((f) => req(f.variable) && req(f.descripcion) && req(f.fuente) && req(f.tipoVariable));
-    const validacionesOk = this.validaciones().some((f) => req(f.elemento) && req(f.descripcion));
-    return (
-      !!this.programa() && productoOk
-      && req(this.nombre())
-      && req(this.nivelMedicion()) && req(this.dimension()) && req(this.unidadMedida()) && req(this.sentido())
-      && req(this.formula())
-      && req(this.tipoFuente()) && this.fuentesDatos().length > 0
-      && req(this.limitacion()) && req(this.supuestos()) && req(this.precisiones())
-      && req(this.periodicidad())
-      && req(this.alcanceGeografico()) && req(this.nivelResponsable())
-      && desagregacionOk && diccionarioOk && validacionesOk
-      && !!this.codigoComentado() && !!this.sustento()
-      && req(this.programacion()) && req(this.gestion()) && req(this.evaluacion())
-    );
-  });
+  readonly aceptarHabilitado = computed<boolean>(() => true);
 
   aceptar(): void {
     if (!this.aceptarHabilitado()) return;

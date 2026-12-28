@@ -117,20 +117,6 @@
       >
         <siaf-icon [name]="seccionAbierta() === 'definicion' ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Definición del indicador</h3>
-        <span class="flex shrink-0 flex-col items-end gap-[2px]">
-          <span class="text-[11px] font-medium uppercase tracking-[0.5px] text-text-muted">Estado</span>
-          @switch (estadoDefinicion()) {
-            @case ('completa') {
-              <span class="rounded-full bg-[var(--sys-color-bg-feedback-light-success)] px-siaf-sm py-[2px] text-[11px] font-semibold text-[var(--sys-color-text-feedback-success)]">Completa</span>
-            }
-            @case ('proceso') {
-              <span class="rounded-full bg-[var(--sys-color-bg-feedback-light-info)] px-siaf-sm py-[2px] text-[11px] font-semibold text-[var(--sys-color-text-feedback-info)]">En proceso</span>
-            }
-            @default {
-              <span class="rounded-full bg-[var(--sys-color-bg-feedback-light-warning)] px-siaf-sm py-[2px] text-[11px] font-semibold text-[var(--sys-color-text-feedback-warning)]">Pendiente</span>
-            }
-          }
-        </span>
       </button>
       @if (seccionAbierta() === 'definicion') {
         <div class="flex flex-col gap-siaf-md border-t border-[var(--sys-color-divider-default)] p-siaf-md">
@@ -157,20 +143,6 @@
       >
         <siaf-icon [name]="seccionAbierta() === 'consideraciones' ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Consideraciones técnicas</h3>
-        <span class="flex shrink-0 flex-col items-end gap-[2px]">
-          <span class="text-[11px] font-medium uppercase tracking-[0.5px] text-text-muted">Estado</span>
-          @switch (estadoConsideraciones()) {
-            @case ('completa') {
-              <span class="rounded-full bg-[var(--sys-color-bg-feedback-light-success)] px-siaf-sm py-[2px] text-[11px] font-semibold text-[var(--sys-color-text-feedback-success)]">Completa</span>
-            }
-            @case ('proceso') {
-              <span class="rounded-full bg-[var(--sys-color-bg-feedback-light-info)] px-siaf-sm py-[2px] text-[11px] font-semibold text-[var(--sys-color-text-feedback-info)]">En proceso</span>
-            }
-            @default {
-              <span class="rounded-full bg-[var(--sys-color-bg-feedback-light-warning)] px-siaf-sm py-[2px] text-[11px] font-semibold text-[var(--sys-color-text-feedback-warning)]">Pendiente</span>
-            }
-          }
-        </span>
       </button>
       @if (seccionAbierta() === 'consideraciones') {
         <div class="flex flex-col gap-siaf-md border-t border-[var(--sys-color-divider-default)] p-siaf-md">
@@ -191,20 +163,6 @@
       >
         <siaf-icon [name]="seccionAbierta() === 'cobertura' ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Cobertura y desagregación geográfica</h3>
-        <span class="flex shrink-0 flex-col items-end gap-[2px]">
-          <span class="text-[11px] font-medium uppercase tracking-[0.5px] text-text-muted">Estado</span>
-          @switch (estadoCobertura()) {
-            @case ('completa') {
-              <span class="rounded-full bg-[var(--sys-color-bg-feedback-light-success)] px-siaf-sm py-[2px] text-[11px] font-semibold text-[var(--sys-color-text-feedback-success)]">Completa</span>
-            }
-            @case ('proceso') {
-              <span class="rounded-full bg-[var(--sys-color-bg-feedback-light-info)] px-siaf-sm py-[2px] text-[11px] font-semibold text-[var(--sys-color-text-feedback-info)]">En proceso</span>
-            }
-            @default {
-              <span class="rounded-full bg-[var(--sys-color-bg-feedback-light-warning)] px-siaf-sm py-[2px] text-[11px] font-semibold text-[var(--sys-color-text-feedback-warning)]">Pendiente</span>
-            }
-          }
-        </span>
       </button>
       @if (seccionAbierta() === 'cobertura') {
         <div class="flex flex-col gap-siaf-md border-t border-[var(--sys-color-divider-default)] p-siaf-md">
@@ -242,20 +200,6 @@
       >
         <siaf-icon [name]="seccionAbierta() === 'sintaxis' ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Sintaxis</h3>
-        <span class="flex shrink-0 flex-col items-end gap-[2px]">
-          <span class="text-[11px] font-medium uppercase tracking-[0.5px] text-text-muted">Estado</span>
-          @switch (estadoSintaxis()) {
-            @case ('completa') {
-              <span class="rounded-full bg-[var(--sys-color-bg-feedback-light-success)] px-siaf-sm py-[2px] text-[11px] font-semibold text-[var(--sys-color-text-feedback-success)]">Completa</span>
-            }
-            @case ('proceso') {
-              <span class="rounded-full bg-[var(--sys-color-bg-feedback-light-info)] px-siaf-sm py-[2px] text-[11px] font-semibold text-[var(--sys-color-text-feedback-info)]">En proceso</span>
-            }
-            @default {
-              <span class="rounded-full bg-[var(--sys-color-bg-feedback-light-warning)] px-siaf-sm py-[2px] text-[11px] font-semibold text-[var(--sys-color-text-feedback-warning)]">Pendiente</span>
-            }
-          }
-        </span>
       </button>
       @if (seccionAbierta() === 'sintaxis') {
         <div class="flex flex-col gap-siaf-lg border-t border-[var(--sys-color-divider-default)] p-siaf-md">
@@ -329,17 +273,6 @@
       >
         <siaf-icon [name]="seccionAbierta() === 'vigencia' ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Vigencia</h3>
-        <span class="flex shrink-0 flex-col items-end gap-[2px]">
-          <span class="text-[11px] font-medium uppercase tracking-[0.5px] text-text-muted">Estado</span>
-          @switch (estadoVigenciaSeccion()) {
-            @case ('proceso') {
-              <span class="rounded-full bg-[var(--sys-color-bg-feedback-light-info)] px-siaf-sm py-[2px] text-[11px] font-semibold text-[var(--sys-color-text-feedback-info)]">En proceso</span>
-            }
-            @default {
-              <span class="rounded-full bg-[var(--sys-color-bg-feedback-light-warning)] px-siaf-sm py-[2px] text-[11px] font-semibold text-[var(--sys-color-text-feedback-warning)]">Pendiente</span>
-            }
-          }
-        </span>
       </button>
       @if (seccionAbierta() === 'vigencia') {
         <div class="flex flex-col gap-siaf-lg border-t border-[var(--sys-color-divider-default)] p-siaf-md">
