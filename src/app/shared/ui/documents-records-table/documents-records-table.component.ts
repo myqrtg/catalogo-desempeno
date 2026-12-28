@@ -119,7 +119,7 @@ export type DocumentsRecordsSelectionChange = {
                 <td class="px-siaf-md py-siaf-sm" [ngClass]="[column.align === 'right' ? 'text-right' : column.align === 'center' ? 'text-center' : 'text-left', column.kind === 'document-link' ? 'max-w-[440px]' : '', dividerClass(column)]">
                   @if (column.kind === 'document-link') {
                     <span class="flex min-w-0 items-center gap-siaf-xs">
-                      <a class="min-w-0 flex-1 truncate text-sm leading-normal text-text hover:text-brand-primary" siafTooltip [routerLink]="documentRoute(row)" (click)="onDocumentClick(row)">{{ row[column.key] }}</a>
+                      <a class="min-w-0 flex-1 truncate text-sm uppercase leading-normal text-text hover:text-brand-primary" siafTooltip [routerLink]="documentRoute(row)" (click)="onDocumentClick(row)">{{ row[column.key] }}</a>
                       @if (row['isNew']) {
                         <span class="inline-flex shrink-0 items-center rounded-full bg-brand-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Nuevo</span>
                       }
@@ -129,7 +129,7 @@ export type DocumentsRecordsSelectionChange = {
                   } @else if (column.kind === 'record-status') {
                     <siaf-record-status-tag [status]="recordStatus(row[column.key])" [size]="activeTab === 'records' ? 'small' : 'standard'" />
                   } @else {
-                    <span class="block truncate" siafTooltip>{{ row[column.key] }}</span>
+                    <span class="block truncate uppercase" siafTooltip>{{ row[column.key] }}</span>
                   }
                 </td>
               }

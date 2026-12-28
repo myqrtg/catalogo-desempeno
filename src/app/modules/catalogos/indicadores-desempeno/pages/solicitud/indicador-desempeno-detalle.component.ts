@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, computed, effect, inject, signal } from '@angular/core';
 
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
+import { IconComponent } from '../../../../../shared/ui/icon/icon.component';
 import { RadioComponent } from '../../../../../shared/ui/radio/radio.component';
-import { TagComponent } from '../../../../../shared/ui/tag/tag.component';
 import { TextFieldComponent } from '../../../../../shared/ui/text-field/text-field.component';
 import { UploadSideNavComponent } from '../../../../../shared/ui/upload-side-nav/upload-side-nav.component';
 import { UploadedFileCardComponent, UploadedFileInfo } from '../../../../../shared/ui/uploaded-file-card/uploaded-file-card.component';
@@ -225,7 +225,7 @@ const OPCIONES_PRODUCTO: ProductoPresupuestal[] = [
   standalone: true,
   imports: [
     ButtonComponent,
-    TagComponent,
+    IconComponent,
     RadioComponent,
     TextFieldComponent,
     UploadSideNavComponent,
@@ -408,6 +408,9 @@ export class IndicadorDesempenoDetalleComponent {
   /** Opciones del select «Fuente de datos» del diccionario: las mismas fuentes disponibles arriba (según el tipo elegido). */
   readonly opcFuenteDatosDicc = computed(() =>
     this.filasFuenteDatos().map((f) => ({ value: f['nombre'], label: f['nombre'] })));
+  /** Opciones del desplegable «Fuente de datos» (sección Definición): fuentes vigentes del tipo elegido, por id. */
+  readonly opcFuenteDatos = computed(() =>
+    this.filasFuenteDatos().map((f) => ({ value: f['id'] as string, label: f['nombre'] as string })));
   abrirModalFuenteDatos(): void {
     this.modalFuenteDatos.set(true);
   }
@@ -437,7 +440,6 @@ export class IndicadorDesempenoDetalleComponent {
   readonly desagArea = signal('');
   readonly desagPeriodicidad = signal('');
   readonly desagAmbitos = signal<string[]>([]);
-  readonly modalAmbito = signal(false);
   /** Una fila por ámbito elegido, con el área y periodicidad comunes (formato que consume la tabla/resumen). */
   readonly desagregaciones = computed<FilaDesagregacion[]>(() =>
     this.desagAmbitos().map((ambito) => ({ ambito, area: this.desagArea(), periodicidad: this.desagPeriodicidad() })),
@@ -454,8 +456,8 @@ export class IndicadorDesempenoDetalleComponent {
   readonly panelSustento = signal(false);
 
   // ── Vigencia en procesos ──────────────────────────────────────────
-  readonly programacion = signal('SI'); // Programación (P): editable; por defecto «Sí».
-  readonly gestion = signal('SI'); // Gestión (G): editable; por defecto «Sí».
+  readonly programacion = signal(''); // Programación (P): editable; arranca sin marcar (la sección queda «Pendiente»).
+  readonly gestion = signal(''); // Gestión (G): editable; arranca sin marcar (la sección queda «Pendiente»).
   readonly evaluacion = signal('NO'); // Evaluación (E): fija en «No» y deshabilitada (regla de negocio).
 
   // ── Medición y Vigencia (prellenadas de ejemplo; se asignan al aceptar) ──
@@ -516,8 +518,8 @@ export class IndicadorDesempenoDetalleComponent {
     '16 LORETO', '17 MADRE DE DIOS', '18 MOQUEGUA', '19 PASCO', '20 PIURA', '21 PUNO',
     '22 SAN MARTIN', '23 TACNA', '24 TUMBES', '25 UCAYALI', '64 LIMA PROVINCIA',
   ];
-  readonly columnasAmbito = [{ key: 'nombre', label: 'Ámbito geográfico' }];
-  readonly filasAmbito = this.ambitosGeograficos.map((a) => ({ id: a, nombre: a }));
+  /** Opciones del desplegable multi-selección (checkbox) de ámbito geográfico. */
+  readonly opcAmbito = this.ambitosGeograficos.map((a) => ({ value: a, label: a }));
   readonly opcArea = ['1 TOTAL', '2 URBANO', '3 RURAL'].map((v) => ({ value: v, label: v }));
   readonly opcPeriodicidadTabla = ['Anual', 'Semestral', 'Trimestral'].map((v) => ({ value: v, label: v }));
   // Indicadores de ejemplo del programa elegido (del Excel del taller); si no hay programa, todos.
@@ -549,6 +551,53 @@ export class IndicadorDesempenoDetalleComponent {
   readonly sugDiccTipo = computed(() => this.conRespaldo(this.indicadoresDelPrograma().flatMap((i) => i.variables.map((v) => v.tipoVariable)), SUG_DICC_TIPO));
   readonly sugValidElemento = computed(() => this.conRespaldo(this.indicadoresDelPrograma().flatMap((i) => i.validaciones.map((v) => v.elemento)), SUG_VALID_ELEMENTO));
   readonly sugValidDescripcion = computed(() => this.conRespaldo(this.indicadoresDelPrograma().flatMap((i) => i.validaciones.map((v) => v.descripcion)), SUG_VALID_DESCRIPCION));
+
+  // ── Secciones plegables (acordeón) ────────────────────────────────
+  /** Id de la sección abierta del acordeón; solo una a la vez. `null` = todas plegadas. */
+  readonly seccionAbierta = signal<string | null>(null);
+  /** Abre la sección indicada y cierra las demás; si ya estaba abierta, la pliega. */
+  toggleSeccion(id: string): void {
+    this.seccionAbierta.update((s) => (s === id ? null : id));
+  }
+  private lleno(v: string): boolean {
+    return !!v && v.trim().length > 0;
+  }
+  /**
+   * Estado por sección para el badge de la cabecera, en tres valores: «pendiente» (ningún campo obligatorio lleno),
+   * «proceso» (algunos) y «completa» (todos). Arrancan en «pendiente» porque ningún campo trae valor por defecto.
+   */
+  private estadoSeccion(lleno: number, total: number): 'pendiente' | 'proceso' | 'completa' {
+    if (lleno <= 0) return 'pendiente';
+    if (lleno >= total) return 'completa';
+    return 'proceso';
+  }
+  readonly estadoDefinicion = computed(() => {
+    const campos = [this.dimension(), this.unidadMedida(), this.sentido(), this.periodicidad(), this.tipoFuente(), this.formula()];
+    const lleno = campos.filter((c) => this.lleno(c)).length + (this.fuenteDatos() ? 1 : 0);
+    return this.estadoSeccion(lleno, 7);
+  });
+  readonly estadoConsideraciones = computed(() => {
+    const campos = [this.limitacion(), this.supuestos(), this.precisiones()];
+    return this.estadoSeccion(campos.filter((c) => this.lleno(c)).length, 3);
+  });
+  readonly estadoCobertura = computed(() => {
+    const campos = [this.alcanceGeografico(), this.nivelResponsable(), this.desagArea()];
+    const lleno = campos.filter((c) => this.lleno(c)).length + (this.desagAmbitos().length ? 1 : 0);
+    return this.estadoSeccion(lleno, 4);
+  });
+  readonly estadoSintaxis = computed(() => {
+    let lleno = 0;
+    if (this.variables().some((f) => this.lleno(f.variable) && this.lleno(f.descripcion) && this.lleno(f.fuente) && this.lleno(f.tipoVariable))) lleno++;
+    if (this.validaciones().some((f) => this.lleno(f.elemento) && this.lleno(f.descripcion))) lleno++;
+    if (this.codigoComentado()) lleno++;
+    return this.estadoSeccion(lleno, 3);
+  });
+  /**
+   * «Vigencia» arranca «Pendiente» (P y G sin marcar) y pasa a «En proceso» al marcarlas; el año y las fechas los
+   * asigna el sistema al aceptar, por eso no llega a «Completa» durante la creación.
+   */
+  readonly estadoVigenciaSeccion = computed(() =>
+    (this.lleno(this.programacion()) || this.lleno(this.gestion())) ? 'proceso' : 'pendiente');
 
   // ── Aceptar ───────────────────────────────────────────────────────
   /**
@@ -689,17 +738,6 @@ export class IndicadorDesempenoDetalleComponent {
     this.unidadMedida.set('');
   }
 
-
-  // ── Desagregación: ámbitos por modal ──────────────────────────────
-  /** Al aceptar el modal, guarda los ámbitos elegidos. */
-  onAmbitosAceptados(ambitos: string[]): void {
-    this.desagAmbitos.set(ambitos);
-    this.modalAmbito.set(false);
-  }
-  /** Quita un ámbito de la selección. */
-  quitarAmbito(ambito: string): void {
-    this.desagAmbitos.update((a) => a.filter((x) => x !== ambito));
-  }
 
   // ── Tablas dinámicas ──────────────────────────────────────────────
   agregarVariable(): void {

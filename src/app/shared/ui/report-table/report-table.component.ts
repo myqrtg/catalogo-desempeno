@@ -118,7 +118,7 @@ interface CeldaCabecera {
             <tr class="border-b border-[var(--sys-color-divider-default)] bg-surface">
               @for (columna of columns; track columna.key) {
                 <td
-                  class="h-12 px-siaf-md py-siaf-sm align-middle text-sm leading-normal tracking-[0.0249px] text-[var(--sys-color-text-neutral-medium)]"
+                  class="h-12 px-siaf-md py-siaf-sm align-middle text-sm uppercase leading-normal tracking-[0.0249px] text-[var(--sys-color-text-neutral-medium)]"
                   [class.text-right]="columna.align === 'right'"
                   [class.whitespace-nowrap]="columna.align === 'right'"
                   [class]="columna.fixed ? claseFija + ' z-[1] bg-surface' : ''"

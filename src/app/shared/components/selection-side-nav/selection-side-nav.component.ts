@@ -227,7 +227,7 @@ export type SelectionMode = 'single' | 'multiple';
                         }
                       </td>
                       @for (col of columns; track col.key) {
-                        <td class="px-siaf-md py-siaf-sm" [ngClass]="col.cellClass || ''">
+                        <td class="px-siaf-md py-siaf-sm uppercase" [ngClass]="col.cellClass || ''">
                           {{ cellValue(row, col) }}
                         </td>
                       }

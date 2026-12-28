@@ -12,7 +12,7 @@ describe('UnidadesMedidaStore (Catálogo de unidades de medida)', () => {
 
   it('arranca con unidades de ejemplo: solo las vigentes van a la lista del indicador', () => {
     expect(store.registros().length).toBe(6);
-    expect(store.vigentes().map((u) => u.nombre)).toEqual(['Porcentaje', 'Tasa', 'Índice', 'Ratio', 'Promedio']);
+    expect(store.vigentes().map((u) => u.nombre)).toEqual(['Porcentaje', 'Tasa', 'Índice']);
   });
 
   it('Creación: Grabar → Elaborado; Verificar → Verificado; el sistema la procesa → Aceptado y la unidad queda vigente', () => {

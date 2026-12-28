@@ -70,7 +70,8 @@ export type TextAreaControlState = 'enabled' | 'error' | 'success';
             </span>
           }
           <textarea
-            class="min-h-11 flex-1 resize-none bg-transparent text-sm leading-6 tracking-[0.0249px] text-[var(--sys-color-text-neutral-medium)] outline-none placeholder:text-[var(--sys-color-text-neutral-low)] disabled:cursor-not-allowed disabled:text-[var(--sys-color-text-neutral-disabled)]"
+            class="min-h-11 flex-1 resize-none bg-transparent text-sm leading-6 tracking-[0.0249px] text-[var(--sys-color-text-neutral-medium)] outline-none placeholder:normal-case placeholder:text-[var(--sys-color-text-neutral-low)] disabled:cursor-not-allowed disabled:text-[var(--sys-color-text-neutral-disabled)]"
+            [class.uppercase]="uppercase"
             [attr.maxlength]="maxlength"
             [placeholder]="floatingLabel || required ? '' : placeholderText"
             [attr.aria-required]="required"
@@ -104,6 +105,8 @@ export class TextAreaControlComponent implements OnChanges {
   @Input() required = false;
   @Input() error = '';
   @Input() state: TextAreaControlState = 'enabled';
+  /** Muestra en MAYÚSCULAS lo escrito (no la etiqueta ni el placeholder). Solo presentación: el valor se emite tal cual. */
+  @Input() uppercase = false;
 
   @Output() valueChange = new EventEmitter<string>();
 

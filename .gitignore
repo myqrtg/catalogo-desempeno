@@ -22,3 +22,6 @@ npm-debug.log*
 # ─── Sistema operativo ───────────────────────────────────────
 .DS_Store
 Thumbs.db
+
+# ─── Carpeta espejo duplicada (no se versiona) ───────────────
+/catalogo-desempeno

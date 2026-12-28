@@ -176,15 +176,15 @@ type AppliedCustomFilter = {
                   @for (row of paginatedRows; track row.document + row.number) {
                     <tr class="h-[58px] cursor-pointer border-b border-[var(--sys-color-divider-default)] bg-surface text-[var(--sys-color-text-neutral-medium)] hover:bg-[var(--sys-color-bg-states-light-hover)]" (click)="abrirDocumento(row)">
                       <td class="px-siaf-sm py-siaf-sm"><input class="size-4 accent-[var(--sys-color-icon-states-enabled)]" type="checkbox" (click)="$event.stopPropagation()" /></td>
-                      <td class="px-siaf-md py-siaf-sm" [class.font-bold]="$index === 0">{{ row.document }}</td>
-                      <td class="px-siaf-md py-siaf-sm" [class.font-bold]="$index === 0">{{ row.number }}</td>
-                      <td class="px-siaf-md py-siaf-sm" [class.font-bold]="$index === 0">{{ row.actionType }}</td>
+                      <td class="px-siaf-md py-siaf-sm uppercase" [class.font-bold]="$index === 0">{{ row.document }}</td>
+                      <td class="px-siaf-md py-siaf-sm uppercase" [class.font-bold]="$index === 0">{{ row.number }}</td>
+                      <td class="px-siaf-md py-siaf-sm uppercase" [class.font-bold]="$index === 0">{{ row.actionType }}</td>
                       <td class="px-siaf-md py-siaf-sm">
                         <siaf-flow-status-tag [status]="row.status" size="small" />
                       </td>
-                      <td class="px-siaf-md py-siaf-sm" [class.font-bold]="$index === 0">{{ row.system }}</td>
-                      <td class="px-siaf-md py-siaf-sm" [class.font-bold]="$index === 0">{{ row.date }}</td>
-                      <td class="px-siaf-md py-siaf-sm" [class.font-bold]="$index === 0">{{ row.entity }}</td>
+                      <td class="px-siaf-md py-siaf-sm uppercase" [class.font-bold]="$index === 0">{{ row.system }}</td>
+                      <td class="px-siaf-md py-siaf-sm uppercase" [class.font-bold]="$index === 0">{{ row.date }}</td>
+                      <td class="px-siaf-md py-siaf-sm uppercase" [class.font-bold]="$index === 0">{{ row.entity }}</td>
                       <td class="sticky right-0 border-l border-[var(--sys-color-divider-strong)] bg-surface px-siaf-sm py-siaf-xs">
                         <button class="inline-flex size-8 items-center justify-center rounded-siaf-md transition hover:bg-surface-muted active:bg-[var(--sys-color-bg-states-light-pressed)]" type="button" aria-label="Historial" (click)="$event.stopPropagation()">
                           <siaf-icon name="history" [size]="20" />

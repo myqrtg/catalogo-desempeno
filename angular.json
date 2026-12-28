@@ -51,8 +51,7 @@
                   "maximumError": "32kB"
                 }
               ],
-              "outputHashing": "all",
-              "baseHref": "/app/presupuesto-publico/celula-05/catalogo-de-desempenio/"
+              "outputHashing": "all"
             },
             "development": {
               "optimization": false,

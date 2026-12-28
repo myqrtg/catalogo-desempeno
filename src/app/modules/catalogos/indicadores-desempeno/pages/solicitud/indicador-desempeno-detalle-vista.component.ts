@@ -38,11 +38,11 @@ import { IndicadorDetalleResumen } from './indicador-desempeno-detalle.component
           <div class="grid gap-siaf-md rounded-siaf-md border border-[var(--sys-color-divider-default)] px-siaf-lg py-siaf-md md:grid-cols-[200px_1fr]">
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-[11px] font-medium uppercase tracking-[0.5px] text-text-muted">Código programa</span>
-              <strong class="text-sm font-bold text-text">{{ v(indicador.programaCodigo) }}</strong>
+              <strong class="text-sm font-bold uppercase text-text">{{ v(indicador.programaCodigo) }}</strong>
             </div>
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-[11px] font-medium uppercase tracking-[0.5px] text-text-muted">Nombre programa</span>
-              <strong class="text-sm font-bold text-text">{{ v(indicador.programaNombre) }}</strong>
+              <strong class="text-sm font-bold uppercase text-text">{{ v(indicador.programaNombre) }}</strong>
             </div>
           </div>
         </section>
@@ -53,11 +53,11 @@ import { IndicadorDetalleResumen } from './indicador-desempeno-detalle.component
           <div class="grid gap-siaf-md rounded-siaf-md border border-[var(--sys-color-divider-default)] px-siaf-lg py-siaf-md md:grid-cols-[200px_1fr]">
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-[11px] font-medium uppercase tracking-[0.5px] text-text-muted">Código responsable</span>
-              <strong class="text-sm font-bold text-text">{{ v(indicador.respCodigo) }}</strong>
+              <strong class="text-sm font-bold uppercase text-text">{{ v(indicador.respCodigo) }}</strong>
             </div>
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-[11px] font-medium uppercase tracking-[0.5px] text-text-muted">Nombre responsable</span>
-              <strong class="text-sm font-bold text-text">{{ v(indicador.respNombre) }}</strong>
+              <strong class="text-sm font-bold uppercase text-text">{{ v(indicador.respNombre) }}</strong>
             </div>
           </div>
         </section>
@@ -66,107 +66,132 @@ import { IndicadorDetalleResumen } from './indicador-desempeno-detalle.component
         <section class="flex flex-col gap-siaf-md rounded-siaf-md bg-surface p-siaf-lg">
           <h2 class="m-0 text-sm font-bold uppercase tracking-[0.5px] text-text">Datos del indicador de desempeño</h2>
 
+          <!-- Indicador de desempeño -->
           <div class="flex flex-col gap-siaf-sm">
             <h3 class="m-0 text-sm font-bold text-text">Indicador de desempeño</h3>
-            <div class="grid gap-siaf-md md:grid-cols-2">
+            <div class="grid gap-siaf-md md:grid-cols-[220px_1fr]">
               <div class="flex flex-col gap-siaf-xxs">
                 <span class="text-xs text-text-muted">Código</span>
-                <span class="text-sm text-text">{{ v(indicador.codigo) }}</span>
+                <span class="text-sm uppercase text-text">{{ v(indicador.codigo) }}</span>
               </div>
               <div class="flex flex-col gap-siaf-xxs">
                 <span class="text-xs text-text-muted">Nombre</span>
-                <span class="text-sm text-text">{{ v(indicador.nombre) }}</span>
-              </div>
-              <div class="flex flex-col gap-siaf-xxs">
-                <span class="text-xs text-text-muted">Ámbito de control</span>
-                <span class="text-sm text-text">{{ v(indicador.nivelMedicion) }}</span>
+                <span class="text-sm uppercase text-text">{{ v(indicador.nombre) }}</span>
               </div>
             </div>
           </div>
 
+          <!-- Indicador que reemplaza -->
+          <div class="flex flex-col gap-siaf-xs">
+            <h3 class="m-0 text-sm font-bold text-text">Indicador que reemplaza</h3>
+            <div class="grid gap-siaf-md rounded-siaf-md border border-[var(--sys-color-divider-default)] px-siaf-lg py-siaf-md md:grid-cols-2">
+              <div class="flex flex-col gap-siaf-xxs">
+                <span class="text-[11px] font-medium uppercase tracking-[0.5px] text-text-muted">Código indicador de desempeño no vigente</span>
+                <strong class="text-sm font-bold uppercase text-text">--</strong>
+              </div>
+              <div class="flex flex-col gap-siaf-xxs">
+                <span class="text-[11px] font-medium uppercase tracking-[0.5px] text-text-muted">Nombre indicador de desempeño no vigente</span>
+                <strong class="text-sm font-bold uppercase text-text">--</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ámbito de control -->
+          <div class="flex flex-col gap-siaf-xxs">
+            <span class="text-xs text-text-muted">Ámbito de control</span>
+            <span class="text-sm uppercase text-text">{{ v(indicador.nivelMedicion) }}</span>
+          </div>
+
+          <!-- Producto -->
           @if (indicador.productoCodigo || indicador.productoNombre) {
             <div class="flex flex-col gap-siaf-xs">
               <h3 class="m-0 text-sm font-bold text-text">Producto</h3>
               <div class="grid gap-siaf-md rounded-siaf-md border border-[var(--sys-color-divider-default)] px-siaf-lg py-siaf-md md:grid-cols-[200px_1fr]">
                 <div class="flex flex-col gap-siaf-xxs">
                   <span class="text-[11px] font-medium uppercase tracking-[0.5px] text-text-muted">Código producto</span>
-                  <strong class="text-sm font-bold text-text">{{ v(indicador.productoCodigo) }}</strong>
+                  <strong class="text-sm font-bold uppercase text-text">{{ v(indicador.productoCodigo) }}</strong>
                 </div>
                 <div class="flex flex-col gap-siaf-xxs">
                   <span class="text-[11px] font-medium uppercase tracking-[0.5px] text-text-muted">Nombre producto</span>
-                  <strong class="text-sm font-bold text-text">{{ v(indicador.productoNombre) }}</strong>
+                  <strong class="text-sm font-bold uppercase text-text">{{ v(indicador.productoNombre) }}</strong>
                 </div>
               </div>
             </div>
           }
 
+          <!-- Dimensión / Unidad / Sentido -->
           <div class="grid gap-siaf-md md:grid-cols-3">
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Dimensión del desempeño</span>
-              <span class="text-sm text-text">{{ v(indicador.dimension) }}</span>
+              <span class="text-sm uppercase text-text">{{ v(indicador.dimension) }}</span>
             </div>
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Unidad de medida</span>
-              <span class="text-sm text-text">{{ v(indicador.unidadMedida) }}</span>
+              <span class="text-sm uppercase text-text">{{ v(indicador.unidadMedida) }}</span>
             </div>
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Sentido del indicador</span>
-              <span class="text-sm text-text">{{ v(indicador.sentido) }}</span>
+              <span class="text-sm uppercase text-text">{{ v(indicador.sentido) }}</span>
             </div>
           </div>
 
+          <!-- Método de cálculo -->
           <div class="flex flex-col gap-siaf-sm">
             <h3 class="m-0 text-sm font-bold text-text">Método de cálculo</h3>
-            <div class="flex flex-col gap-siaf-xxs">
-              <span class="text-xs text-text-muted">Tipo de cálculo</span>
-              <span class="text-sm text-text">{{ v(indicador.tipoCalculo) }}</span>
-            </div>
             @if (indicador.formula) {
               <div class="flex flex-col gap-siaf-xxs">
-                <span class="text-xs text-text-muted">Otro tipo de cálculo</span>
-                <span class="whitespace-pre-line text-sm text-text">{{ v(indicador.formula) }}</span>
+                <span class="text-xs text-text-muted">Método de cálculo</span>
+                <span class="whitespace-pre-line text-sm uppercase text-text">{{ v(indicador.formula) }}</span>
               </div>
             } @else {
               <div class="flex flex-col gap-siaf-xxs">
+                <span class="text-xs text-text-muted">Método de cálculo</span>
+                <span class="text-sm uppercase text-text">{{ v(indicador.tipoCalculo) }}</span>
+              </div>
+              <div class="flex flex-col gap-siaf-xxs">
                 <span class="text-xs text-text-muted">Numerador</span>
-                <span class="text-sm text-text">{{ v(indicador.numerador) }}</span>
+                <span class="whitespace-pre-line text-sm uppercase text-text">{{ v(indicador.numerador) }}</span>
               </div>
               <div class="flex flex-col gap-siaf-xxs">
                 <span class="text-xs text-text-muted">Denominador</span>
-                <span class="text-sm text-text">{{ v(indicador.denominador) }}</span>
+                <span class="whitespace-pre-line text-sm uppercase text-text">{{ v(indicador.denominador) }}</span>
               </div>
             }
-          </div>
-
-          <div class="flex flex-col gap-siaf-sm">
-            <h3 class="m-0 text-sm font-bold text-text">Fuentes de información</h3>
             <div class="flex flex-col gap-siaf-xxs">
-              <span class="text-xs text-text-muted">Tipo de fuente de datos</span>
-              <span class="text-sm text-text">{{ v(indicador.tipoFuente) }}</span>
-            </div>
-            <div class="flex flex-col gap-siaf-xxs">
-              <span class="text-xs text-text-muted">Fuente de datos</span>
-              <span class="text-sm text-text">{{ v(indicador.fuenteDatos) }}</span>
+              <span class="text-xs text-text-muted">Tipo de fuente</span>
+              <span class="text-sm uppercase text-text">{{ v(indicador.tipoFuente) }}</span>
             </div>
           </div>
 
+          <!-- Fuente de datos -->
+          <div class="flex flex-col gap-siaf-xs">
+            <h3 class="m-0 text-sm font-bold text-text">Fuente de datos</h3>
+            <div class="rounded-siaf-md border border-[var(--sys-color-divider-default)] px-siaf-lg py-siaf-md">
+              <div class="flex flex-col gap-siaf-xxs">
+                <span class="text-[11px] font-medium uppercase tracking-[0.5px] text-text-muted">Nombre fuente de datos</span>
+                <strong class="text-sm font-bold uppercase text-text">{{ v(indicador.fuenteDatos) }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Consideraciones técnicas -->
           <div class="flex flex-col gap-siaf-sm">
             <h3 class="m-0 text-sm font-bold text-text">Consideraciones técnicas</h3>
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Limitación</span>
-              <span class="whitespace-pre-line text-sm text-text">{{ v(indicador.limitacion) }}</span>
+              <span class="whitespace-pre-line text-sm uppercase text-text">{{ v(indicador.limitacion) }}</span>
             </div>
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Supuestos</span>
-              <span class="whitespace-pre-line text-sm text-text">{{ v(indicador.supuestos) }}</span>
+              <span class="whitespace-pre-line text-sm uppercase text-text">{{ v(indicador.supuestos) }}</span>
             </div>
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Precisiones técnicas</span>
-              <span class="whitespace-pre-line text-sm text-text">{{ v(indicador.precisiones) }}</span>
+              <span class="whitespace-pre-line text-sm uppercase text-text">{{ v(indicador.precisiones) }}</span>
             </div>
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Periodicidad</span>
-              <span class="text-sm text-text">{{ v(indicador.periodicidad) }}</span>
+              <span class="text-sm uppercase text-text">{{ v(indicador.periodicidad) }}</span>
             </div>
           </div>
         </section>
@@ -177,39 +202,33 @@ import { IndicadorDetalleResumen } from './indicador-desempeno-detalle.component
           <div class="grid gap-siaf-md md:grid-cols-2">
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Alcance geográfico</span>
-              <span class="text-sm text-text">{{ v(indicador.alcanceGeografico) }}</span>
+              <span class="text-sm uppercase text-text">{{ v(indicador.alcanceGeografico) }}</span>
             </div>
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Nivel responsable del registro</span>
-              <span class="text-sm text-text">{{ v(indicador.nivelResponsable) }}</span>
+              <span class="text-sm uppercase text-text">{{ v(indicador.nivelResponsable) }}</span>
             </div>
           </div>
         </section>
 
         <!-- Desagregación geográfica de la medición -->
-        <section class="flex flex-col gap-siaf-sm rounded-siaf-md bg-surface p-siaf-lg">
+        <section class="flex flex-col gap-siaf-md rounded-siaf-md bg-surface p-siaf-lg">
           <h2 class="m-0 text-sm font-bold uppercase tracking-[0.5px] text-text">Desagregación geográfica de la medición</h2>
-          <div class="overflow-x-auto rounded-siaf-md border border-[var(--sys-color-divider-default)]">
-            <table class="w-full min-w-[640px] border-collapse bg-surface text-sm">
-              <thead class="bg-[var(--sys-color-bg-surfaces-surface-low)] text-[11px] font-bold uppercase tracking-[0.5px] text-text-muted">
-                <tr>
-                  <th class="border-b border-[var(--sys-color-divider-default)] px-siaf-md py-siaf-sm text-left">Ámbito geográfico</th>
-                  <th class="border-b border-[var(--sys-color-divider-default)] px-siaf-md py-siaf-sm text-left">Área geográfica</th>
-                  <th class="border-b border-[var(--sys-color-divider-default)] px-siaf-md py-siaf-sm text-left">Periodicidad</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (fila of indicador.desagregaciones; track $index) {
-                  <tr class="border-b border-[var(--sys-color-divider-default)]">
-                    <td class="px-siaf-md py-siaf-sm">{{ v(fila.ambito) }}</td>
-                    <td class="px-siaf-md py-siaf-sm">{{ v(fila.area) }}</td>
-                    <td class="px-siaf-md py-siaf-sm">{{ v(fila.periodicidad) }}</td>
-                  </tr>
-                } @empty {
-                  <tr><td class="px-siaf-md py-siaf-sm text-text-muted" colspan="3">Sin registros.</td></tr>
+          <div class="flex flex-col gap-siaf-sm">
+            <h3 class="m-0 text-sm font-bold text-text">Ámbito geográfico</h3>
+            <div class="flex flex-col gap-siaf-xxs">
+              <span class="text-xs text-text-muted">Área geográfica</span>
+              <span class="text-sm uppercase text-text">{{ v(areaGeografica) }}</span>
+            </div>
+            @if (ambitos.length) {
+              <div class="flex flex-wrap gap-siaf-sm">
+                @for (ambito of ambitos; track ambito) {
+                  <span class="inline-flex items-center rounded-siaf-md bg-[var(--sys-color-bg-surfaces-surface-low)] px-siaf-md py-siaf-xs text-sm uppercase text-text">{{ ambito }}</span>
                 }
-              </tbody>
-            </table>
+              </div>
+            } @else {
+              <p class="m-0 text-sm text-text-muted">Sin registros.</p>
+            }
           </div>
         </section>
 
@@ -222,17 +241,17 @@ import { IndicadorDetalleResumen } from './indicador-desempeno-detalle.component
                 <tr>
                   <th class="border-b border-[var(--sys-color-divider-default)] px-siaf-md py-siaf-sm text-left">Variable</th>
                   <th class="border-b border-[var(--sys-color-divider-default)] px-siaf-md py-siaf-sm text-left">Descripción</th>
-                  <th class="border-b border-[var(--sys-color-divider-default)] px-siaf-md py-siaf-sm text-left">Fuente</th>
+                  <th class="border-b border-[var(--sys-color-divider-default)] px-siaf-md py-siaf-sm text-left">Fuente de datos</th>
                   <th class="border-b border-[var(--sys-color-divider-default)] px-siaf-md py-siaf-sm text-left">Tipo variable</th>
                 </tr>
               </thead>
               <tbody>
                 @for (fila of indicador.variables; track $index) {
                   <tr class="border-b border-[var(--sys-color-divider-default)]">
-                    <td class="px-siaf-md py-siaf-sm">{{ v(fila.variable) }}</td>
-                    <td class="px-siaf-md py-siaf-sm">{{ v(fila.descripcion) }}</td>
-                    <td class="px-siaf-md py-siaf-sm">{{ v(fila.fuente) }}</td>
-                    <td class="px-siaf-md py-siaf-sm">{{ v(fila.tipoVariable) }}</td>
+                    <td class="px-siaf-md py-siaf-sm uppercase">{{ v(fila.variable) }}</td>
+                    <td class="px-siaf-md py-siaf-sm uppercase">{{ v(fila.descripcion) }}</td>
+                    <td class="px-siaf-md py-siaf-sm uppercase">{{ v(fila.fuente) }}</td>
+                    <td class="px-siaf-md py-siaf-sm uppercase">{{ v(fila.tipoVariable) }}</td>
                   </tr>
                 } @empty {
                   <tr><td class="px-siaf-md py-siaf-sm text-text-muted" colspan="4">Sin registros.</td></tr>
@@ -256,8 +275,8 @@ import { IndicadorDetalleResumen } from './indicador-desempeno-detalle.component
               <tbody>
                 @for (fila of indicador.validaciones; track $index) {
                   <tr class="border-b border-[var(--sys-color-divider-default)]">
-                    <td class="px-siaf-md py-siaf-sm">{{ v(fila.elemento) }}</td>
-                    <td class="px-siaf-md py-siaf-sm">{{ v(fila.descripcion) }}</td>
+                    <td class="px-siaf-md py-siaf-sm uppercase">{{ v(fila.elemento) }}</td>
+                    <td class="px-siaf-md py-siaf-sm uppercase">{{ v(fila.descripcion) }}</td>
                   </tr>
                 } @empty {
                   <tr><td class="px-siaf-md py-siaf-sm text-text-muted" colspan="2">Sin registros.</td></tr>
@@ -290,15 +309,15 @@ import { IndicadorDetalleResumen } from './indicador-desempeno-detalle.component
           <div class="grid gap-siaf-md md:grid-cols-3">
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Programación (P)</span>
-              <span class="text-sm text-text">{{ v(indicador.programacion) }}</span>
+              <span class="text-sm uppercase text-text">{{ v(indicador.programacion) }}</span>
             </div>
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Gestión (G)</span>
-              <span class="text-sm text-text">{{ v(indicador.gestion) }}</span>
+              <span class="text-sm uppercase text-text">{{ v(indicador.gestion) }}</span>
             </div>
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Evaluación (E)</span>
-              <span class="text-sm text-text">{{ v(indicador.evaluacion) }}</span>
+              <span class="text-sm uppercase text-text">{{ v(indicador.evaluacion) }}</span>
             </div>
           </div>
         </section>
@@ -309,11 +328,11 @@ import { IndicadorDetalleResumen } from './indicador-desempeno-detalle.component
           <div class="grid gap-siaf-md md:grid-cols-2">
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Año de inicio de medición</span>
-              <span class="text-sm text-text">{{ v(indicador.anioInicio) }}</span>
+              <span class="text-sm uppercase text-text">{{ v(indicador.anioInicio) }}</span>
             </div>
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Año de fin de medición</span>
-              <span class="text-sm text-text">{{ v(indicador.anioFin) }}</span>
+              <span class="text-sm uppercase text-text">{{ v(indicador.anioFin) }}</span>
             </div>
           </div>
         </section>
@@ -324,15 +343,15 @@ import { IndicadorDetalleResumen } from './indicador-desempeno-detalle.component
           <div class="grid gap-siaf-md md:grid-cols-3">
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Estado</span>
-              <span class="text-sm text-text">{{ v(indicador.estado) }}</span>
+              <span class="text-sm uppercase text-text">{{ v(indicador.estado) }}</span>
             </div>
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Fecha desde</span>
-              <span class="text-sm text-text">{{ v(indicador.fechaDesde) }}</span>
+              <span class="text-sm uppercase text-text">{{ v(indicador.fechaDesde) }}</span>
             </div>
             <div class="flex flex-col gap-siaf-xxs">
               <span class="text-xs text-text-muted">Fecha hasta</span>
-              <span class="text-sm text-text">{{ v(indicador.fechaHasta) }}</span>
+              <span class="text-sm uppercase text-text">{{ v(indicador.fechaHasta) }}</span>
             </div>
           </div>
         </section>
@@ -372,5 +391,15 @@ export class IndicadorDesempenoDetalleVistaComponent {
   /** Muestra el valor o un guion cuando está vacío. */
   v(valor: string): string {
     return valor?.trim() ? valor : '--';
+  }
+
+  /** Ámbitos geográficos distintos, para pintarlos como etiquetas (chips). */
+  get ambitos(): string[] {
+    return [...new Set((this.indicador.desagregaciones ?? []).map((d) => d.ambito).filter(Boolean))];
+  }
+
+  /** Área geográfica de la desagregación (la primera con valor). */
+  get areaGeografica(): string {
+    return (this.indicador.desagregaciones ?? []).find((d) => d.area)?.area ?? '';
   }
 }

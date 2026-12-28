@@ -54,6 +54,7 @@ import { SolicitudeHeaderComponent, SolicitudeHeaderRole, SolicitudeHeaderState 
         En móvil no se fija: la cabecera se apila y se comería el viewport.
       -->
       <section class="border-b border-[var(--sys-color-divider-default)] bg-surface lg:sticky lg:top-14 lg:z-10">
+        <div class="mx-auto w-full max-w-screen-xl">
         <siaf-breadcrumb class="block" [items]="breadcrumbs" />
         <siaf-solicitude-header
           [role]="role"
@@ -80,9 +81,10 @@ import { SolicitudeHeaderComponent, SolicitudeHeaderRole, SolicitudeHeaderState 
         >
           <ng-content select="[actions]" ngProjectAs="[actions]" />
         </siaf-solicitude-header>
+        </div>
       </section>
 
-      <section class="flex flex-col gap-siaf-md p-siaf-md pb-24 lg:pb-siaf-md">
+      <section class="mx-auto flex w-full max-w-screen-xl flex-col gap-siaf-md p-siaf-md pb-24 lg:pb-siaf-md">
         <ng-content />
       </section>
     </section>

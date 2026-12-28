@@ -121,7 +121,7 @@ export type TextFieldState = 'enabled' | 'error' | 'success';
             (click)="toggleSelect()"
             (keydown.escape)="cerrarSelectConEscape($event)"
           >
-            <span class="min-w-0 flex-1 truncate" siafTooltip [class.text-[var(--sys-color-text-neutral-low)]]="!hasValue">
+            <span class="min-w-0 flex-1 truncate" siafTooltip [class.text-[var(--sys-color-text-neutral-low)]]="!hasValue" [class.uppercase]="uppercase && hasValue">
               {{ selectDisplayText }}@if (!hasValue && required) { <span class="text-[var(--sys-color-text-feedback-danger)]">*</span> }
             </span>
             @if (clearable && hasValue && !required) {
@@ -225,7 +225,8 @@ export type TextFieldState = 'enabled' | 'error' | 'success';
             }
 
             <input
-              class="min-w-0 flex-1 bg-transparent text-sm leading-6 tracking-[0.0249px] text-[var(--sys-color-text-neutral-medium)] outline-none placeholder:text-[var(--sys-color-text-neutral-low)] disabled:cursor-not-allowed disabled:text-[var(--sys-color-text-neutral-disabled)]"
+              class="min-w-0 flex-1 bg-transparent text-sm leading-6 tracking-[0.0249px] text-[var(--sys-color-text-neutral-medium)] outline-none placeholder:normal-case placeholder:text-[var(--sys-color-text-neutral-low)] disabled:cursor-not-allowed disabled:text-[var(--sys-color-text-neutral-disabled)]"
+              [class.uppercase]="uppercase"
               [type]="inputType"
               [attr.inputmode]="inputMode"
               [placeholder]="floatingLabel || required ? '' : labelText"
@@ -309,6 +310,11 @@ export class TextFieldComponent implements OnChanges, ControlValueAccessor {
    * marcar o desmarcar todas, y el valor en una sola línea en vez de chips.
    */
   @Input() selectAllLabel = '';
+  /**
+   * Muestra en MAYÚSCULAS el texto escrito o el valor elegido (no la etiqueta ni el placeholder). Es solo presentación:
+   * el valor se emite tal cual. Útil cuando el dato del catálogo va en mayúsculas (nombres, códigos, descripciones).
+   */
+  @Input() uppercase = false;
 
   @Output() valueChange = new EventEmitter<string | number | string[]>();
   @Output() trailingAction = new EventEmitter<void>();

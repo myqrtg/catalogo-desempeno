@@ -113,16 +113,16 @@ export interface DetailHistoryEntry {
                   <tbody>
                     @for (entry of entries; track $index) {
                       <tr>
-                        <td class="siaf-dht__td">{{ entry.iteracion }}</td>
-                        <td class="siaf-dht__td siaf-dht__td--wrap">{{ entry.proceso }}</td>
+                        <td class="siaf-dht__td uppercase">{{ entry.iteracion }}</td>
+                        <td class="siaf-dht__td siaf-dht__td--wrap uppercase">{{ entry.proceso }}</td>
                         <td class="siaf-dht__td siaf-dht__td--wrap">{{ entry.comentario }}</td>
-                        <td class="siaf-dht__td">{{ entry.descripcion || '—' }}</td>
-                        <td class="siaf-dht__td">
+                        <td class="siaf-dht__td uppercase">{{ entry.descripcion || '—' }}</td>
+                        <td class="siaf-dht__td uppercase">
                           <div>{{ entry.fecha }}</div>
                           <div>{{ entry.hora }}</div>
                         </td>
-                        <td class="siaf-dht__td siaf-dht__td--wrap">{{ entry.rol }}</td>
-                        <td class="siaf-dht__td">{{ entry.usuario }}</td>
+                        <td class="siaf-dht__td siaf-dht__td--wrap uppercase">{{ entry.rol }}</td>
+                        <td class="siaf-dht__td uppercase">{{ entry.usuario }}</td>
                       </tr>
                     }
                   </tbody>

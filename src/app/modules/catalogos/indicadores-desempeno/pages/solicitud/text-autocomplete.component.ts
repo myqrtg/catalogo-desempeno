@@ -21,6 +21,7 @@ import { TextAreaControlComponent } from '../../../../../shared/ui/text-area-con
           [required]="required"
           [maxlength]="maxlength"
           [disabled]="disabled"
+          [uppercase]="uppercase"
           [value]="valor()"
           (valueChange)="onInput($event)"
         />
@@ -30,6 +31,7 @@ import { TextAreaControlComponent } from '../../../../../shared/ui/text-area-con
           [placeholder]="placeholder"
           [required]="required"
           [disabled]="disabled"
+          [uppercase]="uppercase"
           [value]="valor()"
           autocomplete="off"
           (valueChange)="onInput($any($event))"
@@ -74,6 +76,8 @@ export class TextAutocompleteComponent {
   @Input() multiline = false;
   @Input() maxlength = 500;
   @Input() disabled = false;
+  /** Muestra en MAYÚSCULAS lo escrito/elegido (no la etiqueta ni el placeholder). Solo presentación. */
+  @Input() uppercase = false;
 
   @Output() valueChange = new EventEmitter<string>();
   /** Se emite solo cuando el usuario elige una sugerencia (no al escribir texto libre). */

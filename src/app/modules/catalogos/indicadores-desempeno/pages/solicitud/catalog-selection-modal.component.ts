@@ -88,7 +88,7 @@ export interface CatalogRow {
                       }
                     </td>
                     @for (col of columns; track col.key) {
-                      <td class="px-siaf-md py-siaf-sm text-text" [ngClass]="col.widthClass">{{ fila[col.key] }}</td>
+                      <td class="px-siaf-md py-siaf-sm uppercase text-text" [ngClass]="col.widthClass">{{ fila[col.key] }}</td>
                     }
                   </tr>
                 } @empty {

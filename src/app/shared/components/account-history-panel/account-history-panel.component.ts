@@ -157,8 +157,8 @@ const DEMO_PLAN_NAME = 'Plan Contable Gubernamental Unico';
                             <tbody>
                               @for (prev of previousAccounts; track prev.codigo) {
                                 <tr class="h-12 border-b border-[var(--sys-color-divider-default)] bg-surface text-[var(--sys-color-text-neutral-medium)]">
-                                  <td class="px-siaf-md py-siaf-sm font-mono">{{ prev.codigo }}</td>
-                                  <td class="px-siaf-md py-siaf-sm text-text">{{ prev.nombre }}</td>
+                                  <td class="px-siaf-md py-siaf-sm font-mono uppercase">{{ prev.codigo }}</td>
+                                  <td class="px-siaf-md py-siaf-sm uppercase text-text">{{ prev.nombre }}</td>
                                 </tr>
                               }
                             </tbody>
@@ -211,8 +211,8 @@ const DEMO_PLAN_NAME = 'Plan Contable Gubernamental Unico';
                             <tbody>
                               @for (row of entityRows; track row.code) {
                                 <tr class="h-12 border-b border-[var(--sys-color-divider-default)] bg-surface text-[var(--sys-color-text-neutral-medium)]">
-                                  <td class="px-siaf-md py-siaf-sm">{{ row.code }}</td>
-                                  <td class="px-siaf-md py-siaf-sm">{{ row.name }}</td>
+                                  <td class="px-siaf-md py-siaf-sm uppercase">{{ row.code }}</td>
+                                  <td class="px-siaf-md py-siaf-sm uppercase">{{ row.name }}</td>
                                 </tr>
                               }
                             </tbody>

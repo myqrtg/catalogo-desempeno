@@ -6171,6 +6171,13 @@ export const MANIFIESTO_UI_KIT: readonly FichaComponente[] = [
         "descripcion": null
       },
       {
+        "nombre": "uppercase",
+        "tipo": "boolean",
+        "porDefecto": "false",
+        "requerida": false,
+        "descripcion": "Muestra en MAYÚSCULAS el texto escrito o el valor elegido (no la etiqueta ni el placeholder). Es solo presentación: el valor se emite tal cual. Útil cuando el dato del catálogo va en mayúsculas (nombres, códigos, descripciones)."
+      },
+      {
         "nombre": "value",
         "tipo": "string | number | string[]",
         "porDefecto": "''",
@@ -15720,6 +15727,13 @@ export const MANIFIESTO_UI_KIT: readonly FichaComponente[] = [
         "porDefecto": "''",
         "requerida": false,
         "descripcion": null
+      },
+      {
+        "nombre": "uppercase",
+        "tipo": "boolean",
+        "porDefecto": "false",
+        "requerida": false,
+        "descripcion": "Muestra en MAYÚSCULAS lo escrito (no la etiqueta ni el placeholder). Solo presentación: el valor se emite tal cual."
       },
       {
         "nombre": "value",

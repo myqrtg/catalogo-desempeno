@@ -217,9 +217,9 @@ const FLOW_STATUS_MAP: Record<string, FlowStatus> = {
                       <tbody>
                         @for (row of rows(); track $index) {
                           <tr class="border-b border-[var(--sys-color-divider-default)]">
-                            <td class="px-siaf-md py-siaf-sm text-[var(--sys-color-text-neutral-medium)]">{{ row.usuario || '—' }}</td>
-                            <td class="whitespace-pre-wrap px-siaf-md py-siaf-sm text-[var(--sys-color-text-neutral-medium)]">{{ row.rol || '—' }}</td>
-                            <td class="px-siaf-md py-siaf-sm text-[var(--sys-color-text-neutral-medium)]">
+                            <td class="px-siaf-md py-siaf-sm uppercase text-[var(--sys-color-text-neutral-medium)]">{{ row.usuario || '—' }}</td>
+                            <td class="whitespace-pre-wrap px-siaf-md py-siaf-sm uppercase text-[var(--sys-color-text-neutral-medium)]">{{ row.rol || '—' }}</td>
+                            <td class="px-siaf-md py-siaf-sm uppercase text-[var(--sys-color-text-neutral-medium)]">
                               <div>{{ row.fecha }}</div>
                               <div class="text-[var(--sys-color-text-neutral-low)]">{{ row.hora }}</div>
                             </td>
