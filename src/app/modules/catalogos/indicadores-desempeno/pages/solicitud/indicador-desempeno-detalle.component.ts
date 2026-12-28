@@ -350,7 +350,8 @@ export class IndicadorDesempenoDetalleComponent {
   ];
 
   // Indicador que reemplaza (indicador de desempeño «no vigente» al que sustituye el nuevo).
-  readonly indicadorReemplaza = signal<CatalogRow | null>(null);
+  // R32: un indicador puede reemplazar a uno o más indicadores, así que se admiten varios.
+  readonly indicadoresReemplaza = signal<CatalogRow[]>([]);
   readonly modalIndicadorReemplaza = signal(false);
   readonly columnasIndicadorReemplaza: CatalogColumn[] = [
     { key: 'codigo', label: 'Código indicador de desempeño no vigente', widthClass: 'w-[320px]' },
@@ -372,6 +373,11 @@ export class IndicadorDesempenoDetalleComponent {
     { id: '4630', codigo: '4630', nombre: 'Frecuencia del consumo de bienes y/o servicios artísticos o culturales.' },
     { id: '4977', codigo: '4977', nombre: 'Costo promedio mensual en transporte público de los hogares urbanos de quintiles 1 y 2 de ingresos.' },
   ];
+  /** Filas aún disponibles en el modal: las que no se han elegido todavía. */
+  readonly filasIndicadorReemplazaDisponibles = computed<CatalogRow[]>(() => {
+    const elegidos = new Set(this.indicadoresReemplaza().map((r) => r['id']));
+    return this.filasIndicadorReemplaza.filter((f) => !elegidos.has(f['id']));
+  });
 
   // ── Datos del indicador ───────────────────────────────────────────
   readonly codigo = signal('');
@@ -798,13 +804,17 @@ export class IndicadorDesempenoDetalleComponent {
     this.modalIndicadorReemplaza.set(true);
   }
 
+  /** R32: agrega el indicador elegido a la lista (sin repetir) y cierra el modal. */
   onIndicadorReemplazaAceptado(id: string): void {
-    this.indicadorReemplaza.set(this.filasIndicadorReemplaza.find((o) => o.id === id) ?? null);
+    const fila = this.filasIndicadorReemplaza.find((o) => o.id === id);
+    if (fila && !this.indicadoresReemplaza().some((r) => r['id'] === id)) {
+      this.indicadoresReemplaza.update((lista) => [...lista, fila]);
+    }
     this.modalIndicadorReemplaza.set(false);
   }
 
-  limpiarIndicadorReemplaza(): void {
-    this.indicadorReemplaza.set(null);
+  quitarIndicadorReemplaza(id: string): void {
+    this.indicadoresReemplaza.update((lista) => lista.filter((r) => r['id'] !== id));
   }
 
   /** Cambiar la dimensión reinicia la unidad de medida (sus opciones dependen de la dimensión). */
