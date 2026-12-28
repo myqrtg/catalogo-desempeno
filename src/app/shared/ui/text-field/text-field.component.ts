@@ -144,6 +144,7 @@ export type TextFieldState = 'enabled' | 'error' | 'success';
                 [options]="selectOptions"
                 [selectedValue]="selectValue"
                 [selectedValues]="selectValues"
+                [uppercase]="uppercase"
                 (selected)="onOptionSelected($event)"
               />
             </div>
@@ -204,6 +205,7 @@ export type TextFieldState = 'enabled' | 'error' | 'success';
                 [multiple]="true"
                 [checkboxes]="!!selectAllLabel"
                 [selectAllLabel]="selectAllLabel"
+                [uppercase]="uppercase"
                 (selected)="onOptionSelected($event)"
                 (allSelected)="onAllSelected($event)"
               />

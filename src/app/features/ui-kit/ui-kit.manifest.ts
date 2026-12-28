@@ -10324,6 +10324,13 @@ export const MANIFIESTO_UI_KIT: readonly FichaComponente[] = [
         "porDefecto": "[]",
         "requerida": false,
         "descripcion": null
+      },
+      {
+        "nombre": "uppercase",
+        "tipo": "boolean",
+        "porDefecto": "false",
+        "requerida": false,
+        "descripcion": "Muestra las etiquetas de las opciones en MAYÚSCULAS, para campos cuyo valor se guarda en mayúsculas."
       }
     ],
     "eventos": [

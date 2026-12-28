@@ -114,7 +114,7 @@ export interface SelectOption {
             (keydown.end)="focusBoundary($event, 'last')"
           >
             <input class="pointer-events-none shrink-0" type="checkbox" tabindex="-1" aria-hidden="true" [checked]="isSelected(option.value)" [disabled]="!!option.disabled" />
-            <span class="min-w-0 flex-1 truncate" siafTooltip [ngClass]="optionLabelClass(option.value)">{{ option.label }}</span>
+            <span class="min-w-0 flex-1 truncate" siafTooltip [class.uppercase]="uppercase" [ngClass]="optionLabelClass(option.value)">{{ option.label }}</span>
           </div>
         }
       } @else {
@@ -135,7 +135,7 @@ export interface SelectOption {
           (keydown.home)="focusBoundary($event, 'first')"
           (keydown.end)="focusBoundary($event, 'last')"
         >
-          <span class="min-w-0 flex-1 truncate group-hover:font-bold group-hover:text-[var(--sys-color-text-neutral-activated)]" siafTooltip [ngClass]="optionLabelClass(option.value)">{{ option.label }}</span>
+          <span class="min-w-0 flex-1 truncate group-hover:font-bold group-hover:text-[var(--sys-color-text-neutral-activated)]" siafTooltip [class.uppercase]="uppercase" [ngClass]="optionLabelClass(option.value)">{{ option.label }}</span>
           @if (isSelected(option.value)) {
             <siaf-icon
               class="shrink-0 text-[var(--sys-color-text-neutral-activated)]"
@@ -160,6 +160,8 @@ export class SelectOptionsComponent {
   @Input() checkboxes = false;
   /** Con casillas, agrega arriba la fila que marca o desmarca todas («Seleccionar todo»). */
   @Input() selectAllLabel = '';
+  /** Muestra las etiquetas de las opciones en MAYÚSCULAS, para campos cuyo valor se guarda en mayúsculas. */
+  @Input() uppercase = false;
 
   @Output() selected = new EventEmitter<string>();
   /** «Seleccionar todo»: `true` para marcar todas las habilitadas, `false` para desmarcarlas. */
