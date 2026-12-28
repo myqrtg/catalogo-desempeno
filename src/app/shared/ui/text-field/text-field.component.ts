@@ -162,11 +162,11 @@ export type TextFieldState = 'enabled' | 'error' | 'success';
           >
             @if (!hasValue) {
               <span class="flex-1 text-[var(--sys-color-text-neutral-low)]">{{ labelText }}@if (required) { <span class="text-[var(--sys-color-text-feedback-danger)]">*</span> }</span>
-            } @else if (selectAllLabel) {
+            } @else if (selectAllLabel && !chipsSummary) {
               <!-- Con casillas (Figma «Parámetros de consulta») el valor va en una línea, como el select simple. -->
               <span class="min-w-0 flex-1 truncate leading-6 text-text" siafTooltip data-resumen-multiple>{{ selectDisplayText }}</span>
             }
-            @for (val of selectAllLabel ? [] : selectValues; track val) {
+            @for (val of (selectAllLabel && !chipsSummary) ? [] : selectValues; track val) {
               <span class="inline-flex items-center gap-siaf-xxs rounded-siaf-md border border-[var(--sys-color-border-states-enabled)] px-siaf-xs py-0 text-text">
                 <span class="text-sm leading-6">{{ labelForValue(val) }}</span>
                 @if (!disabled) {
@@ -310,6 +310,12 @@ export class TextFieldComponent implements OnChanges, ControlValueAccessor {
    * marcar o desmarcar todas, y el valor en una sola línea en vez de chips.
    */
   @Input() selectAllLabel = '';
+  /**
+   * En `select-multiple` con `selectAllLabel`, muestra el valor como chips (con su «Quitar») en vez del resumen en una
+   * sola línea, conservando las casillas y «Seleccionar todo» del desplegable. Útil cuando conviene ver y quitar cada
+   * opción elegida (p. ej. el ámbito geográfico). Sin `selectAllLabel` el campo ya muestra chips y este flag no aplica.
+   */
+  @Input() chipsSummary = false;
   /**
    * Muestra en MAYÚSCULAS el texto escrito o el valor elegido (no la etiqueta ni el placeholder). Es solo presentación:
    * el valor se emite tal cual. Útil cuando el dato del catálogo va en mayúsculas (nombres, códigos, descripciones).

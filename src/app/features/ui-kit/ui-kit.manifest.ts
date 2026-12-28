@@ -6066,6 +6066,13 @@ export const MANIFIESTO_UI_KIT: readonly FichaComponente[] = [
         "descripcion": "Mantiene el borde neutro después de escribir cuando el contexto no representa una validación."
       },
       {
+        "nombre": "chipsSummary",
+        "tipo": "boolean",
+        "porDefecto": "false",
+        "requerida": false,
+        "descripcion": "En `select-multiple` con `selectAllLabel`, muestra el valor como chips (con su «Quitar») en vez del resumen en una sola línea, conservando las casillas y «Seleccionar todo» del desplegable. Útil cuando conviene ver y quitar cada opción elegida (p. ej. el ámbito geográfico). Sin `selectAllLabel` el campo ya muestra chips y este flag no aplica."
+      },
+      {
         "nombre": "clearable",
         "tipo": "boolean",
         "porDefecto": "false",
