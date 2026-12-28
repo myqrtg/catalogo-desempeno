@@ -135,7 +135,7 @@ interface IndicadorRegistrado extends IndicadorDetalleResumen {
                     <th class="w-[210px] border-b border-[var(--sys-color-divider-default)] px-siaf-md py-siaf-sm text-left">Dimensión de desempeño</th>
                   </tr>
                 </thead>
-                <tbody class="text-text">
+                <tbody class="text-text uppercase">
                   @for (registro of registros(); track registro.id) {
                     <tr class="border-b border-[var(--sys-color-divider-default)]">
                       <td class="px-siaf-md py-siaf-sm">{{ registro.codigo }}</td>
@@ -214,7 +214,7 @@ interface IndicadorRegistrado extends IndicadorDetalleResumen {
                     <th class="w-[130px] border-b border-r border-[var(--sys-color-divider-default)] px-siaf-sm py-siaf-xs text-left">Fecha hasta</th>
                   </tr>
                 </thead>
-                <tbody class="text-text">
+                <tbody class="text-text uppercase">
                   @for (registro of registros(); track registro.id) {
                     <tr class="border-b border-[var(--sys-color-divider-default)]">
                       <td class="px-siaf-md py-siaf-sm text-center"><input type="checkbox" class="size-5" [checked]="obsFilaSeleccionada()" (change)="obsFilaSeleccionada.set($any($event.target).checked)" [attr.aria-label]="'Seleccionar ' + registro.nombre" /></td>
@@ -300,7 +300,7 @@ interface IndicadorRegistrado extends IndicadorDetalleResumen {
                           <th class="w-[200px] border-b border-[var(--sys-color-divider-default)] px-siaf-md py-siaf-sm text-left">Dimensión de desempeño</th>
                         </tr>
                       </thead>
-                      <tbody class="text-text">
+                      <tbody class="text-text uppercase">
                         @for (ind of indicadoresModificarFiltrados(); track ind.codigo) {
                           <tr class="border-b border-[var(--sys-color-divider-default)]">
                             <td class="px-siaf-md py-siaf-sm">
@@ -383,7 +383,7 @@ interface IndicadorRegistrado extends IndicadorDetalleResumen {
                       <th class="w-[130px] border-b border-r border-[var(--sys-color-divider-default)] px-siaf-sm py-siaf-xs text-left">Fecha hasta</th>
                     </tr>
                   </thead>
-                  <tbody class="text-text">
+                  <tbody class="text-text uppercase">
                     @for (registro of registros(); track registro.id) {
                       <tr class="border-b border-[var(--sys-color-divider-default)]">
                         <td class="px-siaf-md py-siaf-sm text-center"><input type="checkbox" class="size-5" [checked]="seleccionados().has(registro.id)" (change)="alternarUno(registro.id, $any($event.target).checked)" [attr.aria-label]="'Seleccionar ' + registro.nombre" /></td>
