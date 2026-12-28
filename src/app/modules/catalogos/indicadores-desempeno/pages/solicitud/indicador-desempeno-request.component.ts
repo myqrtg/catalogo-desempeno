@@ -867,11 +867,11 @@ export class IndicadorDesempenoRequestComponent {
   /** Tras subsanar la observación (editar una fila), se habilita «Grabar». */
   readonly subsanado = signal(false);
   readonly snackbarGuardadoVisible = signal(false);
-  // Indicador que se precarga en el formulario al subsanar la observación.
-  readonly indicadorObservadoDemo: IndicadorDemo = {
-    ...(INDICADORES_DEMO.find((i) => i.codigo === '9008') as IndicadorDemo),
-    nombre: 'Cobertura de parto institucional',
-  };
+  // Indicador de ejemplo del flujo observado (HU-003): la tabla (Prototipo 4) y el detalle (Prototipo 6)
+  // muestran el MISMO indicador, con su código y datos reales (obs. N° 47 y N° 48).
+  private readonly indicadorObservadoBase = INDICADORES_DEMO.find((i) => i.codigo === '9008') as IndicadorDemo;
+  // Se precarga en el formulario al subsanar la observación (sin sobrescribir el nombre: es el del propio indicador).
+  readonly indicadorObservadoDemo: IndicadorDemo = this.indicadorObservadoBase;
   readonly historialObservacion = [
     {
       iteracion: 1,
@@ -974,19 +974,38 @@ export class IndicadorDesempenoRequestComponent {
     }
   }
 
-  /** Registro de ejemplo del indicador observado (solo los campos que muestra la tabla de la bandeja). */
+  /**
+   * Registro de ejemplo del indicador observado: se arma desde el MISMO indicador base que precarga el detalle,
+   * de modo que la tabla (Prototipo 4) y el detalle (Prototipo 6) muestren el mismo código y los mismos datos
+   * (obs. N° 47 y N° 48).
+   */
   private registroObservadoDemo(): IndicadorRegistrado {
-    const vacio: IndicadorDetalleResumen = {
-      codigo: '-', nombre: 'Cobertura de parto institucional', nivelMedicion: '2. Producto', dimension: '1. Eficacia',
+    const b = this.indicadorObservadoBase;
+    const siNo = (v: string) => (v === 'SI' ? 'Sí' : v === 'NO' ? 'No' : v);
+    const tipoCalculo = b.tipoCalculo === 'otro' ? 'Otro tipo de cálculo' : 'Numerador/denominador*100';
+    const resumen: IndicadorDetalleResumen = {
+      codigo: b.codigo, nombre: b.nombre, nivelMedicion: b.nivelMedicion,
+      dimension: this.dimensionLabel[b.dimension] ?? b.dimension,
       programa: '0002. SALUD MATERNO NEONATAL', producto: '3033255. Atención del parto normal',
-      programacion: 'Sí', gestion: 'Sí', evaluacion: 'Sí', anioInicio: '2025', anioFin: '',
-      estado: 'Sí', fechaDesde: '19/08/2025', fechaHasta: '', programaCodigo: '', programaNombre: '', respCodigo: '', respNombre: '',
-      productoCodigo: '', productoNombre: '', unidadMedida: '', sentido: '', tipoCalculo: '', numerador: '', denominador: '',
-      formula: '', tipoFuente: '', fuenteDatos: '', limitacion: '', supuestos: '', precisiones: '', periodicidad: '',
-      alcanceGeografico: '', nivelResponsable: '', desagregaciones: [], variables: [], validaciones: [],
-      codigoComentado: null, sustento: null,
+      programacion: siNo(b.programacion), gestion: siNo(b.gestion), evaluacion: siNo(b.evaluacion),
+      anioInicio: b.anioInicio || '----', anioFin: b.anioFin || '',
+      estado: siNo(b.estado), fechaDesde: b.fechaDesde, fechaHasta: b.fechaHasta,
+      programaCodigo: '0002', programaNombre: 'SALUD MATERNO NEONATAL', respCodigo: '011', respNombre: 'M. DE SALUD',
+      productoCodigo: '3033255', productoNombre: 'Atención del parto normal',
+      unidadMedida: b.unidad, sentido: b.sentido, tipoCalculo,
+      numerador: b.tipoCalculo === 'otro' ? '' : b.numerador,
+      denominador: b.tipoCalculo === 'otro' ? '' : b.denominador,
+      formula: b.tipoCalculo === 'otro' ? b.formula : '',
+      tipoFuente: b.tipoFuente, fuenteDatos: b.fuenteDatos,
+      limitacion: b.limitacion, supuestos: b.supuestos, precisiones: b.precisiones, periodicidad: b.periodicidad,
+      alcanceGeografico: b.alcance, nivelResponsable: b.nivelResponsable,
+      desagregaciones: b.desagregaciones.map((d) => ({ ...d })),
+      variables: b.variables.map((v) => ({ ...v })),
+      validaciones: b.validaciones.map((v) => ({ ...v })),
+      codigoComentado: { nombre: 'Código comentado.pdf', tamano: '500kb' },
+      sustento: { nombre: 'Sustento.pdf', tamano: '500kb' },
     };
-    return { ...vacio, id: 1 };
+    return { ...resumen, id: 1 };
   }
 
   // Migas como el diseño: Inicio › Catálogo de indicadores de desempeño › Registro.
