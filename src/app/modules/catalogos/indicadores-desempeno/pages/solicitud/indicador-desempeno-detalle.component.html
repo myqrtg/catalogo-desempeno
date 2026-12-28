@@ -5,7 +5,7 @@
     <h4 class="m-0 text-sm font-bold text-text">Indicador de desempeño</h4>
     <div class="grid gap-x-siaf-xl gap-y-siaf-md md:grid-cols-[220px_1fr]">
       <siaf-input label="Código" [required]="true" [disabled]="true" [value]="codigo()" />
-      <siaf-text-autocomplete label="Nombre" [uppercase]="true" [required]="true" [disabled]="bloqueado('otros')" [suggestions]="nombresIndicador()" [value]="nombre()" (valueChange)="nombre.set($event)" />
+      <siaf-text-autocomplete label="Nombre" [uppercase]="true" [required]="true" [disabled]="bloqueado('otros')" [suggestions]="nombresIndicador()" [value]="nombre()" (valueChange)="onNombreChange($event)" />
     </div>
   </div>
 

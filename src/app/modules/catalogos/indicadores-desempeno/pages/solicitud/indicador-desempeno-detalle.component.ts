@@ -687,6 +687,9 @@ export class IndicadorDesempenoDetalleComponent {
     const dimension = this.opcDimension.find((o) => o.value === this.dimension())?.label ?? this.dimension();
     const tipoCalculo = this.opcTipoCalculo.find((o) => o.value === this.tipoCalculo())?.label ?? this.tipoCalculo();
     const siNo = (v: string) => (v === 'SI' ? 'Sí' : v === 'NO' ? 'No' : v);
+    // N° 43/D10: el valor que se guarda va en MAYÚSCULAS (no solo la vista). Los
+    // selects guardan códigos/etiquetas de catálogo y no se tocan aquí.
+    const mayus = (v: string) => v.toUpperCase();
     const p = this.programa();
     const pr = this.producto();
     const archivo = (f: UploadedFileInfo | null): ArchivoInfo | null => {
@@ -697,7 +700,7 @@ export class IndicadorDesempenoDetalleComponent {
     };
     this.saved.emit({
       codigo: this.codigo().trim(),
-      nombre: this.nombre().trim(),
+      nombre: mayus(this.nombre().trim()),
       nivelMedicion: this.nivelMedicion(),
       dimension,
       programa: p ? `${p.codigo}. ${p.nombre}` : '',
@@ -719,23 +722,37 @@ export class IndicadorDesempenoDetalleComponent {
       unidadMedida: this.unidadMedida(),
       sentido: this.sentido(),
       tipoCalculo,
-      numerador: this.tipoCalculo() === 'otro' ? '' : this.numerador().trim(),
-      denominador: this.tipoCalculo() === 'otro' ? '' : this.denominador().trim(),
-      formula: this.tipoCalculo() === 'otro' ? this.formula().trim() : '',
+      numerador: this.tipoCalculo() === 'otro' ? '' : mayus(this.numerador().trim()),
+      denominador: this.tipoCalculo() === 'otro' ? '' : mayus(this.denominador().trim()),
+      formula: this.tipoCalculo() === 'otro' ? mayus(this.formula().trim()) : '',
       tipoFuente: this.tipoFuente(),
       fuenteDatos: this.fuenteDatos()?.['nombre'] ?? '',
-      limitacion: this.limitacion().trim(),
-      supuestos: this.supuestos().trim(),
-      precisiones: this.precisiones().trim(),
+      limitacion: mayus(this.limitacion().trim()),
+      supuestos: mayus(this.supuestos().trim()),
+      precisiones: mayus(this.precisiones().trim()),
       periodicidad: this.periodicidad(),
       alcanceGeografico: this.alcanceGeografico(),
       nivelResponsable: this.nivelResponsable(),
       desagregaciones: this.desagregaciones().filter((f) => f.ambito || f.area || f.periodicidad),
-      variables: this.variables().filter((f) => f.variable || f.descripcion || f.fuente || f.tipoVariable),
-      validaciones: this.validaciones().filter((f) => f.elemento || f.descripcion),
+      variables: this.variables()
+        .filter((f) => f.variable || f.descripcion || f.fuente || f.tipoVariable)
+        .map((f) => ({ ...f, variable: mayus(f.variable), descripcion: mayus(f.descripcion), tipoVariable: mayus(f.tipoVariable) })),
+      validaciones: this.validaciones()
+        .filter((f) => f.elemento || f.descripcion)
+        .map((f) => ({ ...f, elemento: mayus(f.elemento), descripcion: mayus(f.descripcion) })),
       codigoComentado: archivo(this.codigoComentado()),
       sustento: archivo(this.sustento()),
     });
+  }
+
+  /**
+   * N° D10: el Nombre solo admite letras (con tildes y Ñ), números, espacio y los
+   * signos `% ( ) , . - / < >`; además se guarda en MAYÚSCULAS. Lo demás se descarta
+   * al escribir o pegar.
+   */
+  onNombreChange(valor: string): void {
+    const limpio = valor.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9%(),./\-<> ]/g, '');
+    this.nombre.set(limpio.toUpperCase());
   }
 
   // ── Selección de programa (modal) ─────────────────────────────────
