@@ -202,8 +202,8 @@
       @if (seccionAbierta() === 'cobertura') {
         <div class="flex flex-col gap-siaf-md border-t border-[var(--sys-color-divider-default)] p-siaf-md">
           <div class="grid items-start gap-x-siaf-xl gap-y-siaf-md md:grid-cols-2">
-            <siaf-radio-group label="Alcance geográfico" name="alcance-geografico" [inline]="true" [required]="true" [disabled]="bloqueado('otros')" [options]="opcAlcance" [value]="alcanceGeografico()" (valueChange)="alcanceGeografico.set($event)" />
-            <siaf-input label="Nivel responsable del registro" type="select" placeholder="Seleccione" [uppercase]="true" [required]="true" [disabled]="bloqueado('otros')" [options]="opcNivelResponsable" [value]="nivelResponsable()" (valueChange)="nivelResponsable.set($any($event))" />
+            <siaf-radio-group label="Alcance geográfico" name="alcance-geografico" [inline]="true" [required]="true" [disabled]="bloqueado('otros')" [options]="opcAlcance" [value]="alcanceGeografico()" (valueChange)="onAlcanceChange($event)" />
+            <siaf-input label="Nivel responsable del registro" type="select" placeholder="Seleccione" [uppercase]="true" [required]="true" [disabled]="bloqueado('otros')" [options]="opcNivelResponsable()" [value]="nivelResponsable()" (valueChange)="nivelResponsable.set($any($event))" />
 
             <!-- Ámbito geográfico: desplegable multi-selección con casillas y «Seleccionar todo» -->
             <siaf-input
@@ -420,3 +420,16 @@
 <!-- Subidas de archivo -->
 <siaf-upload-side-nav [open]="panelCodigoComentado()" title="Cargar código comentado" (closed)="panelCodigoComentado.set(false)" (confirmed)="onCodigoComentadoConfirmado($event)" />
 <siaf-upload-side-nav [open]="panelSustento()" title="Cargar documento de sustento" (closed)="panelSustento.set(false)" (confirmed)="onSustentoConfirmado($event)" />
+
+<!-- Confirmación al pasar el Alcance a «Nacional»: se borran los departamentos registrados (obs. N° 38). -->
+<siaf-modal
+  [open]="modalCambioNacional()"
+  variant="custom"
+  icon="public"
+  title="¿Cambiar a Alcance Nacional?"
+  description="Con Alcance Nacional solo aplica «Perú». Se retirarán los departamentos registrados en el ámbito geográfico."
+  confirmLabel="Aceptar"
+  (confirmed)="confirmarCambioNacional()"
+  (canceled)="cancelarCambioNacional()"
+  (closed)="cancelarCambioNacional()"
+/>

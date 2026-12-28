@@ -347,11 +347,11 @@ interface IndicadorRegistrado extends IndicadorDetalleResumen {
           </div>
 
           @if (mostrandoForm()) {
-            <siaf-indicador-desempeno-detalle (habilitadoChange)="detalleHabilitado.set($event)" (saved)="onRegistroGuardado($event)" (vigenciaInvalida)="alertaAE27.set(true)" (canceled)="cancelarForm()" />
+            <siaf-indicador-desempeno-detalle [prefillResumen]="registroEnEdicion()" (habilitadoChange)="detalleHabilitado.set($event)" (saved)="onRegistroGuardado($event)" (vigenciaInvalida)="alertaAE27.set(true)" (canceled)="cancelarForm()" />
           } @else if (registros().length) {
             <div class="flex flex-col gap-siaf-md">
-              <div class="flex items-center gap-siaf-sm">
-                <input type="checkbox" class="size-5" [checked]="todosSeleccionados()" (change)="alternarTodos($any($event.target).checked)" aria-label="Seleccionar todos los registros" />
+              <!-- Sin casilla de «seleccionar todos»: con un solo indicador por Solicitud no tiene uso (obs. N° 46). -->
+              <div class="flex min-h-[40px] items-center gap-siaf-sm">
                 @if (seleccionados().size > 0) {
                   <siaf-button variant="text" size="md" icon="edit" [iconOnly]="true" ariaLabel="Editar" siafTooltip="Editar" (click)="editarSeleccionado()" />
                   <siaf-button variant="text" size="md" icon="delete" [iconOnly]="true" ariaLabel="Eliminar" siafTooltip="Eliminar" (click)="modalEliminar.set(true)" />
@@ -748,6 +748,8 @@ export class IndicadorDesempenoRequestComponent {
   /** Habilitación del formulario DETALLE (la emite el hijo); habilita «Aceptar» de forma fiable. */
   readonly detalleHabilitado = signal(false);
   readonly registros = signal<IndicadorRegistrado[]>([]);
+  /** Registro que se está editando (obs. N° 39): al guardar se reemplaza en vez de agregarse. */
+  readonly registroEnEdicion = signal<IndicadorRegistrado | null>(null);
   readonly seleccionados = signal<Set<number>>(new Set());
   readonly modalEliminar = signal(false);
   readonly modalGrabar = signal(false);
@@ -1093,19 +1095,29 @@ export class IndicadorDesempenoRequestComponent {
   }
 
   abrirForm(): void {
+    this.registroEnEdicion.set(null); // creación: formulario en blanco
     this.mostrandoForm.set(true);
   }
 
   cancelarForm(): void {
     this.mostrandoForm.set(false);
+    this.registroEnEdicion.set(null);
   }
 
   onRegistroGuardado(resumen: IndicadorDetalleResumen): void {
     this.alertaAE27.set(false);
-    this.correlativo += 1;
-    const id = this.correlativo;
-    const codigo = resumen.codigo || String(this.correlativo).padStart(4, '0');
-    this.registros.update((r) => [...r, { ...resumen, codigo, id }]);
+    const enEdicion = this.registroEnEdicion();
+    if (enEdicion) {
+      // Edición (obs. N° 39): se reemplaza el registro conservando su id y código.
+      this.registros.update((r) => r.map((reg) => (reg.id === enEdicion.id ? { ...resumen, codigo: enEdicion.codigo, id: enEdicion.id } : reg)));
+      this.seleccionados.set(new Set());
+    } else {
+      this.correlativo += 1;
+      const id = this.correlativo;
+      const codigo = resumen.codigo || String(this.correlativo).padStart(4, '0');
+      this.registros.update((r) => [...r, { ...resumen, codigo, id }]);
+    }
+    this.registroEnEdicion.set(null);
     this.mostrandoForm.set(false);
     // El aviso aparece con un breve retraso una vez que ya se ve la tabla, y se oculta solo.
     setTimeout(() => this.snackbarVisible.set(true), 800);
@@ -1124,8 +1136,12 @@ export class IndicadorDesempenoRequestComponent {
     this.seleccionados.set(marcado ? new Set(this.registros().map((r) => r.id)) : new Set());
   }
 
-  /** Vuelve a abrir el formulario de detalle para editar el registro seleccionado. */
+  /** Vuelve a abrir el formulario de detalle, cargando los datos del registro seleccionado (obs. N° 39). */
   editarSeleccionado(): void {
+    const ids = this.seleccionados();
+    const reg = this.registros().find((r) => ids.has(r.id));
+    // Se carga una copia para que el formulario (recreado por el @if) tome los datos ya registrados.
+    this.registroEnEdicion.set(reg ? { ...reg } : null);
     this.mostrandoForm.set(true);
   }
 

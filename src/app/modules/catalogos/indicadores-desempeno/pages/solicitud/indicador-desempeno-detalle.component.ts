@@ -4,6 +4,7 @@ import { ButtonComponent } from '../../../../../shared/ui/button/button.componen
 import { IconComponent } from '../../../../../shared/ui/icon/icon.component';
 import { RadioComponent } from '../../../../../shared/ui/radio/radio.component';
 import { TextFieldComponent } from '../../../../../shared/ui/text-field/text-field.component';
+import { ModalComponent } from '../../../../../shared/ui/modal/modal.component';
 import { UploadSideNavComponent } from '../../../../../shared/ui/upload-side-nav/upload-side-nav.component';
 import { UploadedFileCardComponent, UploadedFileInfo } from '../../../../../shared/ui/uploaded-file-card/uploaded-file-card.component';
 import { TooltipDirective } from '../../../../../shared/ui/tooltip/tooltip.directive';
@@ -228,6 +229,7 @@ const OPCIONES_PRODUCTO: ProductoPresupuestal[] = [
     IconComponent,
     RadioComponent,
     TextFieldComponent,
+    ModalComponent,
     UploadSideNavComponent,
     UploadedFileCardComponent,
     CatalogSelectionModalComponent,
@@ -250,6 +252,8 @@ export class IndicadorDesempenoDetalleComponent {
   }
   /** Pre-carga el formulario con los datos de un indicador (para modificar). */
   @Input() set prefill(ind: IndicadorDemo | null) { if (ind) this.cargarDesde(ind); }
+  /** Pre-carga desde un registro ya guardado en la solicitud (editar en «Elaborado», obs. N° 39). */
+  @Input() set prefillResumen(r: IndicadorDetalleResumen | null) { if (r) this.cargarDesdeResumen(r); }
   /** Modo del formulario: creación (todo editable), o modificación por «atributos» / «anio-fin» (campos limitados). */
   @Input() set modo(m: FormularioModo) { this._modo.set(m); }
 
@@ -327,8 +331,10 @@ export class IndicadorDesempenoDetalleComponent {
   readonly programa = signal<ProgramaPresupuestal | null>(null);
   readonly modalPrograma = signal(false);
 
-  // Filas y columnas del modal de selección.
-  readonly filasPrograma: CatalogRow[] = OPCIONES_PROGRAMA.map((p) => ({ id: p.id, codigo: p.codigo, nombre: p.nombre }));
+  // Filas y columnas del modal de selección. Se ordenan por código, de menor a mayor (obs. N° 36 del GT).
+  readonly filasPrograma: CatalogRow[] = OPCIONES_PROGRAMA
+    .map((p) => ({ id: p.id, codigo: p.codigo, nombre: p.nombre }))
+    .sort((a, b) => a.codigo.localeCompare(b.codigo));
   readonly columnasPrograma: CatalogColumn[] = [
     { key: 'codigo', label: 'Código programa', widthClass: 'w-[200px]' },
     { key: 'nombre', label: 'Nombre programa' },
@@ -435,6 +441,44 @@ export class IndicadorDesempenoDetalleComponent {
   ];
   readonly alcanceGeografico = signal('');
   readonly nivelResponsable = signal('');
+  /** Confirmación al pasar el Alcance a «Nacional» con departamentos ya registrados (obs. N° 38 del GT). */
+  readonly modalCambioNacional = signal(false);
+
+  /** ¿Hay ámbitos de departamento registrados (algo distinto de «Perú»)? */
+  private tieneDepartamentos(): boolean {
+    return this.desagAmbitos().some((a) => a !== '65 PERU');
+  }
+
+  /**
+   * Cambio de Alcance geográfico. Al pasar a «Nacional» con departamentos registrados se pide confirmación
+   * (N° 38): al aceptar se borran los departamentos. Además el Nivel responsable queda coherente (N° 35).
+   */
+  onAlcanceChange(valor: string): void {
+    if (valor === 'Nacional' && this.tieneDepartamentos()) {
+      this.modalCambioNacional.set(true); // el cambio se aplica al confirmar
+      return;
+    }
+    this.aplicarAlcance(valor);
+  }
+
+  private aplicarAlcance(valor: string): void {
+    this.alcanceGeografico.set(valor);
+    if (valor === 'Nacional') {
+      // Solo aplica «Perú»: se retiran los departamentos y el Nivel responsable vuelve a «Nacional».
+      this.desagAmbitos.update((xs) => xs.filter((a) => a === '65 PERU'));
+      if (this.nivelResponsable() === 'Regional') this.nivelResponsable.set('Nacional');
+    }
+  }
+
+  confirmarCambioNacional(): void {
+    this.aplicarAlcance('Nacional');
+    this.modalCambioNacional.set(false);
+  }
+
+  cancelarCambioNacional(): void {
+    // Se mantiene el Alcance anterior (el radio refleja el valor enlazado, sin cambios).
+    this.modalCambioNacional.set(false);
+  }
 
   // ── Desagregación geográfica: Área y Periodicidad comunes + varios ámbitos (modal). ──
   readonly desagArea = signal('');
@@ -510,12 +554,17 @@ export class IndicadorDesempenoDetalleComponent {
   );
   // Periodicidad del indicador: por ahora la lista vigente tiene un único valor, «Anual» (Estructura de Datos ítem 19, RN-GEN-030).
   readonly opcPeriodicidad = ['Anual'].map((v) => ({ value: v, label: v }));
-  readonly opcNivelResponsable = ['Nacional', 'Regional'].map((v) => ({ value: v, label: v }));
+  // Nivel responsable del registro: depende del Alcance geográfico (obs. N° 35 del GT).
+  // Con Alcance «Nacional» solo se admite «Nacional»; con «Nacional y Regional», cualquiera de los dos.
+  readonly opcNivelResponsable = computed(() =>
+    (this.alcanceGeografico() === 'Nacional' ? ['Nacional'] : ['Nacional', 'Regional']).map((v) => ({ value: v, label: v })),
+  );
   // Catálogos de la desagregación geográfica (departamentos, área y periodicidad numeradas).
+  // Código de departamento a dos dígitos (01, 02…), obs. N° 37 del GT.
   readonly ambitosGeograficos = [
-    '65 PERU', '1 AMAZONAS', '2 ANCASH', '3 APURIMAC', '4 AREQUIPA', '5 AYACUCHO', '6 CAJAMARCA', '7 CALLAO',
-    '8 CUSCO', '9 HUANCAVELICA', '10 HUANUCO', '11 ICA', '12 JUNIN', '13 LA LIBERTAD', '14 LAMBAYEQUE',
-    '16 LORETO', '17 MADRE DE DIOS', '18 MOQUEGUA', '19 PASCO', '20 PIURA', '21 PUNO',
+    '65 PERU', '01 AMAZONAS', '02 ANCASH', '03 APURIMAC', '04 AREQUIPA', '05 AYACUCHO', '06 CAJAMARCA', '07 CALLAO',
+    '08 CUSCO', '09 HUANCAVELICA', '10 HUANUCO', '11 ICA', '12 JUNIN', '13 LA LIBERTAD', '14 LAMBAYEQUE',
+    '15 LIMA', '16 LORETO', '17 MADRE DE DIOS', '18 MOQUEGUA', '19 PASCO', '20 PIURA', '21 PUNO',
     '22 SAN MARTIN', '23 TACNA', '24 TUMBES', '25 UCAYALI', '64 LIMA PROVINCIA',
   ];
   /** Opciones del desplegable multi-selección (checkbox) de ámbito geográfico. */
@@ -803,7 +852,10 @@ export class IndicadorDesempenoDetalleComponent {
     this.precisiones.set(ind.precisiones);
     this.periodicidad.set(ind.periodicidad);
     this.alcanceGeografico.set(/\bRegional\b/.test(ind.alcance) ? 'Nacional y Regional' : 'Nacional');
-    this.nivelResponsable.set(ind.nivelResponsable);
+    // N° 35: con Alcance «Nacional» el Nivel responsable solo puede ser «Nacional».
+    this.nivelResponsable.set(
+      this.alcanceGeografico() === 'Nacional' && ind.nivelResponsable === 'Regional' ? 'Nacional' : ind.nivelResponsable,
+    );
     this.programacion.set('NO'); // Vigencia en procesos fija en «No» (deshabilitada).
     this.gestion.set('NO');
     this.evaluacion.set('NO');
@@ -822,6 +874,50 @@ export class IndicadorDesempenoDetalleComponent {
     this.sustento.set({ name: 'Sustento.pdf', size: 500 * 1024 });
     // Foto de los campos editables: «Aceptar» se habilita solo cuando algo cambie respecto de esta.
     this.snapshotMod.set(this.estadoModificables());
+  }
+
+  /**
+   * Rellena el formulario desde un registro ya guardado en la solicitud (IndicadorDetalleResumen), para editarlo
+   * en estado «Elaborado» (obs. N° 39). Es el inverso de `aceptar()`: reconstruye los valores de cada campo.
+   */
+  cargarDesdeResumen(r: IndicadorDetalleResumen): void {
+    const siNoInv = (v: string) => (v === 'Sí' ? 'SI' : v === 'No' ? 'NO' : v);
+    this.programa.set(OPCIONES_PROGRAMA.find((p) => p.codigo === r.programaCodigo) ?? null);
+    this.producto.set(r.productoCodigo ? (OPCIONES_PRODUCTO.find((p) => p.codigo === r.productoCodigo) ?? null) : null);
+    this.codigo.set(r.codigo);
+    this.nombre.set(r.nombre);
+    this.nivelMedicion.set(r.nivelMedicion);
+    this.dimension.set(this.opcDimension.find((o) => o.label === r.dimension)?.value ?? r.dimension);
+    this.unidadMedida.set(r.unidadMedida);
+    this.sentido.set(r.sentido);
+    this.tipoCalculo.set(this.opcTipoCalculo.find((o) => o.label === r.tipoCalculo)?.value ?? r.tipoCalculo);
+    this.numerador.set(r.numerador);
+    this.denominador.set(r.denominador);
+    this.formula.set(r.formula);
+    this.tipoFuente.set(r.tipoFuente);
+    const fd = this.catalogoFuentes().find((f) => f.nombre === r.fuenteDatos);
+    this.fuenteDatos.set(fd ? { id: fd.id, codigo: fd.codigo, nombre: fd.nombre } : null);
+    this.limitacion.set(r.limitacion);
+    this.supuestos.set(r.supuestos);
+    this.precisiones.set(r.precisiones);
+    this.periodicidad.set(r.periodicidad);
+    this.alcanceGeografico.set(r.alcanceGeografico);
+    this.nivelResponsable.set(r.nivelResponsable);
+    this.programacion.set(siNoInv(r.programacion));
+    this.gestion.set(siNoInv(r.gestion));
+    this.evaluacion.set(siNoInv(r.evaluacion));
+    this.anioInicioManual.set(r.anioInicio || '----');
+    this.anioFinMedicion.set(r.anioFin || '----');
+    this.estadoVigencia.set(r.estado === 'Sí' ? 'SI' : r.estado === 'No' ? 'NO' : r.estado);
+    this.fechaDesde.set(r.fechaDesde || '--/--/----');
+    this.fechaHasta.set(r.fechaHasta || '--/--/----');
+    this.desagArea.set(r.desagregaciones[0]?.area ?? '');
+    this.desagPeriodicidad.set(r.desagregaciones[0]?.periodicidad ?? '');
+    this.desagAmbitos.set([...new Set(r.desagregaciones.map((d) => d.ambito).filter(Boolean))]);
+    this.variables.set(r.variables.length ? r.variables.map((v) => ({ ...v })) : [{ variable: '', descripcion: '', fuente: '', tipoVariable: '' }]);
+    this.validaciones.set(r.validaciones.length ? r.validaciones.map((v) => ({ ...v })) : [{ elemento: '', descripcion: '' }]);
+    this.codigoComentado.set(r.codigoComentado ? { name: r.codigoComentado.nombre, size: 500 * 1024 } : null);
+    this.sustento.set(r.sustento ? { name: r.sustento.nombre, size: 500 * 1024 } : null);
   }
 
   // ── Archivos ──────────────────────────────────────────────────────
