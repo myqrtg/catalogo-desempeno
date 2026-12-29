@@ -181,8 +181,8 @@ interface IndicadorRegistrado extends IndicadorDetalleResumen {
                 <siaf-button variant="text" size="md" icon="filter_list" [iconOnly]="true" ariaLabel="Filtros" />
                 <siaf-button variant="text" size="md" icon="more_vert" [iconOnly]="true" ariaLabel="Más opciones" />
               </div>
-              <div class="flex items-center gap-siaf-sm">
-                <input type="checkbox" class="size-5" [checked]="obsFilaSeleccionada()" (change)="obsFilaSeleccionada.set($any($event.target).checked)" aria-label="Seleccionar todos los registros" />
+              <div class="flex items-center gap-siaf-sm pl-px">
+                <span class="flex w-12 justify-center"><input type="checkbox" class="size-5" [checked]="obsFilaSeleccionada()" (change)="obsFilaSeleccionada.set($any($event.target).checked)" aria-label="Seleccionar todos los registros" /></span>
                 @if (obsFilaSeleccionada()) {
                   <siaf-button variant="text" size="md" icon="edit" [iconOnly]="true" ariaLabel="Editar" siafTooltip="Editar" (click)="editarIndicadorObservado()" />
                   <siaf-button variant="text" size="md" icon="delete" [iconOnly]="true" ariaLabel="Eliminar" siafTooltip="Eliminar" (click)="modalEliminarObservado.set(true)" />
@@ -281,10 +281,10 @@ interface IndicadorRegistrado extends IndicadorDetalleResumen {
                     <siaf-button variant="text" size="md" icon="more_vert" [iconOnly]="true" ariaLabel="Más opciones" />
                   </div>
 
-                  <div class="flex items-center gap-siaf-sm">
+                  <div class="flex items-center gap-siaf-sm pl-[17px]">
                     <input type="checkbox" class="size-5" [checked]="todosModSeleccionados()" (change)="alternarTodosMod($any($event.target).checked)" aria-label="Seleccionar todos los indicadores" />
                     @if (modSeleccionados().size > 0 && !grabado()) {
-                      <siaf-button variant="text" size="md" icon="edit" [iconOnly]="true" ariaLabel="Editar" siafTooltip="Editar" (click)="editarSeleccionadoMod()" />
+                          <siaf-button variant="text" size="md" icon="edit" [iconOnly]="true" ariaLabel="Editar" siafTooltip="Editar" (click)="editarSeleccionadoMod()" />
                       <siaf-button variant="text" size="md" icon="delete" [iconOnly]="true" ariaLabel="Eliminar" siafTooltip="Eliminar" (click)="eliminarSeleccionadosMod()" />
                     }
                   </div>
@@ -351,8 +351,8 @@ interface IndicadorRegistrado extends IndicadorDetalleResumen {
           } @else if (registros().length) {
             <div class="flex flex-col gap-siaf-md">
               <!-- Casilla «seleccionar todos» primero, luego las acciones de la selección (Figma CT39). -->
-              <div class="flex min-h-[40px] items-center gap-siaf-sm">
-                <input type="checkbox" class="size-5" [checked]="todosSeleccionados()" (change)="alternarTodos($any($event.target).checked)" aria-label="Seleccionar todos los registros" />
+              <div class="flex min-h-[40px] items-center gap-siaf-sm pl-px">
+                <span class="flex w-12 justify-center"><input type="checkbox" class="size-5" [checked]="todosSeleccionados()" (change)="alternarTodos($any($event.target).checked)" aria-label="Seleccionar todos los registros" /></span>
                 @if (seleccionados().size > 0) {
                   <siaf-button variant="text" size="md" icon="edit" [iconOnly]="true" ariaLabel="Editar" siafTooltip="Editar" (click)="editarSeleccionado()" />
                   <siaf-button variant="text" size="md" icon="delete" [iconOnly]="true" ariaLabel="Eliminar" siafTooltip="Eliminar" (click)="modalEliminar.set(true)" />
