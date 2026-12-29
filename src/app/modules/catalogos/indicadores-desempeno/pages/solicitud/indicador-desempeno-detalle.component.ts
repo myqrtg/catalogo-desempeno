@@ -8,6 +8,7 @@ import { ModalComponent } from '../../../../../shared/ui/modal/modal.component';
 import { UploadSideNavComponent } from '../../../../../shared/ui/upload-side-nav/upload-side-nav.component';
 import { UploadedFileCardComponent, UploadedFileInfo } from '../../../../../shared/ui/uploaded-file-card/uploaded-file-card.component';
 import { TooltipDirective } from '../../../../../shared/ui/tooltip/tooltip.directive';
+import { StatusTagComponent } from '../../../../../shared/ui/status-tag/status-tag.component';
 import { CatalogColumn, CatalogRow, CatalogSelectionModalComponent } from './catalog-selection-modal.component';
 import { TextAutocompleteComponent } from './text-autocomplete.component';
 import { INDICADORES_DEMO, IndicadorDemo } from './indicadores-demo';
@@ -235,6 +236,7 @@ const OPCIONES_PRODUCTO: ProductoPresupuestal[] = [
     CatalogSelectionModalComponent,
     TextAutocompleteComponent,
     TooltipDirective,
+    StatusTagComponent,
   ],
   templateUrl: './indicador-desempeno-detalle.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -617,8 +619,8 @@ export class IndicadorDesempenoDetalleComponent {
   readonly sugValidDescripcion = computed(() => this.conRespaldo(this.indicadoresDelPrograma().flatMap((i) => i.validaciones.map((v) => v.descripcion)), SUG_VALID_DESCRIPCION));
 
   // ── Secciones plegables (acordeón) ────────────────────────────────
-  /** Ids de las secciones abiertas del acordeón. Por defecto todas abiertas; cada una se pliega de forma independiente. */
-  readonly seccionesAbiertas = signal<ReadonlySet<string>>(new Set(['definicion', 'consideraciones', 'cobertura', 'sintaxis']));
+  /** Ids de las secciones abiertas del acordeón. Por defecto todas cerradas (diseño CT39); cada una se pliega de forma independiente. */
+  readonly seccionesAbiertas = signal<ReadonlySet<string>>(new Set());
   /** Indica si la sección está abierta. */
   estaAbierta(id: string): boolean {
     return this.seccionesAbiertas().has(id);

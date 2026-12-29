@@ -108,7 +108,7 @@
   <div class="flex flex-col gap-siaf-sm">
 
     <!-- ── Definición del indicador ── -->
-    <section class="flex flex-col rounded-siaf-sm border border-[var(--sys-color-divider-strong)] bg-surface">
+    <section class="flex flex-col rounded-siaf-sm border border-[var(--sys-color-divider-default)] border-l-4 border-l-[var(--sys-color-bg-brand-primary)] bg-surface">
       <button
         class="flex w-full items-center gap-siaf-sm px-siaf-md py-siaf-sm text-left transition hover:bg-surface-muted focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--sys-color-border-states-focus)]"
         type="button"
@@ -117,6 +117,7 @@
       >
         <siaf-icon [name]="estaAbierta('definicion') ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Definición del indicador</h3>
+        <siaf-status-tag appearance="soft" tone="default" icon="pending" size="small">Pendiente</siaf-status-tag>
       </button>
       @if (estaAbierta('definicion')) {
         <div class="flex flex-col gap-siaf-md border-t border-[var(--sys-color-divider-default)] p-siaf-md">
@@ -134,7 +135,7 @@
     </section>
 
     <!-- ── Consideraciones técnicas ── -->
-    <section class="flex flex-col rounded-siaf-sm border border-[var(--sys-color-divider-strong)] bg-surface">
+    <section class="flex flex-col rounded-siaf-sm border border-[var(--sys-color-divider-default)] border-l-4 border-l-[var(--sys-color-bg-brand-primary)] bg-surface">
       <button
         class="flex w-full items-center gap-siaf-sm px-siaf-md py-siaf-sm text-left transition hover:bg-surface-muted focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--sys-color-border-states-focus)]"
         type="button"
@@ -143,6 +144,7 @@
       >
         <siaf-icon [name]="estaAbierta('consideraciones') ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Consideraciones técnicas</h3>
+        <siaf-status-tag appearance="soft" tone="default" icon="pending" size="small">Pendiente</siaf-status-tag>
       </button>
       @if (estaAbierta('consideraciones')) {
         <div class="flex flex-col gap-siaf-md border-t border-[var(--sys-color-divider-default)] p-siaf-md">
@@ -154,7 +156,7 @@
     </section>
 
     <!-- ── Cobertura y desagregación geográfica ── -->
-    <section class="flex flex-col rounded-siaf-sm border border-[var(--sys-color-divider-strong)] bg-surface">
+    <section class="flex flex-col rounded-siaf-sm border border-[var(--sys-color-divider-default)] border-l-4 border-l-[var(--sys-color-bg-brand-primary)] bg-surface">
       <button
         class="flex w-full items-center gap-siaf-sm px-siaf-md py-siaf-sm text-left transition hover:bg-surface-muted focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--sys-color-border-states-focus)]"
         type="button"
@@ -163,6 +165,7 @@
       >
         <siaf-icon [name]="estaAbierta('cobertura') ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Cobertura y desagregación geográfica</h3>
+        <siaf-status-tag appearance="soft" tone="default" icon="pending" size="small">Pendiente</siaf-status-tag>
       </button>
       @if (estaAbierta('cobertura')) {
         <div class="flex flex-col gap-siaf-md border-t border-[var(--sys-color-divider-default)] p-siaf-md">
@@ -192,7 +195,7 @@
     </section>
 
     <!-- ── Sintaxis ── -->
-    <section class="flex flex-col rounded-siaf-sm border border-[var(--sys-color-divider-strong)] bg-surface">
+    <section class="flex flex-col rounded-siaf-sm border border-[var(--sys-color-divider-default)] border-l-4 border-l-[var(--sys-color-bg-brand-primary)] bg-surface">
       <button
         class="flex w-full items-center gap-siaf-sm px-siaf-md py-siaf-sm text-left transition hover:bg-surface-muted focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--sys-color-border-states-focus)]"
         type="button"
@@ -201,6 +204,7 @@
       >
         <siaf-icon [name]="estaAbierta('sintaxis') ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Sintaxis</h3>
+        <siaf-status-tag appearance="soft" tone="default" icon="pending" size="small">Pendiente</siaf-status-tag>
       </button>
       @if (estaAbierta('sintaxis')) {
         <div class="flex flex-col gap-siaf-lg border-t border-[var(--sys-color-divider-default)] p-siaf-md">
