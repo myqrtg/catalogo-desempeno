@@ -1,11 +1,12 @@
-import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, computed, signal } from '@angular/core';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, computed, signal } from '@angular/core';
 
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
 import { TextFieldComponent } from '../../../../../shared/ui/text-field/text-field.component';
 import { FocoDirective } from '../../../../../shared/ui/foco/foco.directive';
 import { IconComponent } from '../../../../../shared/ui/icon/icon.component';
 import { TooltipDirective } from '../../../../../shared/ui/tooltip/tooltip.directive';
+import { SidePanelAnimacion } from '../../../../../shared/ui/side-panel-animacion';
 
 export interface CatalogColumn {
   key: string;
@@ -19,107 +20,147 @@ export interface CatalogRow {
 }
 
 /**
- * Modal centrado para seleccionar registros de un catálogo, con buscador, tabla, paginación y Cancelar/Aceptar. Por
- * defecto es radio único (`accepted`); con `[multiple]` usa casillas y emite varios ids (`acceptedMultiple`). Es la
- * variante «diálogo» del diseño (frente al panel lateral `siaf-selection-side-nav`).
+ * Selector de registros de un catálogo con buscador, tabla, paginación y Cancelar/Aceptar. Por defecto es radio único
+ * (`accepted`); con `[multiple]` usa casillas y emite varios ids (`acceptedMultiple`).
+ *
+ * Dos presentaciones según `variant`:
+ * - **`dialog`** (por defecto): diálogo centrado con overlay oscuro.
+ * - **`panel`**: panel lateral que entra de derecha a izquierda (animación de 300ms, igual que `siaf-selection-side-nav`),
+ *   reutilizando `SidePanelAnimacion` y las clases `siaf-sidepanel-overlay` / `cerrando`.
  */
 @Component({
   selector: 'siaf-catalog-selection-modal',
   standalone: true,
-  imports: [NgClass, ButtonComponent, TextFieldComponent, FocoDirective, IconComponent, TooltipDirective],
+  imports: [NgClass, NgTemplateOutlet, ButtonComponent, TextFieldComponent, FocoDirective, IconComponent, TooltipDirective],
   template: `
-    @if (open) {
-      <div class="fixed inset-0 z-50 flex items-center justify-center bg-[color:rgba(0,0,0,0.5)] p-siaf-md" (click)="cerrar()">
-        <div
-          class="flex max-h-[calc(100vh-48px)] w-full max-w-[1140px] flex-col rounded-siaf-md bg-surface shadow-siaf-lg"
+    @if (variant === 'panel') {
+      @if (anim.visible()) {
+        <section
+          class="siaf-sidepanel-overlay fixed inset-y-0 left-0 right-0 z-50 flex justify-end bg-black/55 pl-0 lg:pl-[65px]"
+          [class.cerrando]="anim.cerrando()"
           role="dialog"
           aria-modal="true"
           [attr.aria-label]="title"
-          siafFoco
-          (siafFocoEscape)="cerrar()"
-          (click)="$event.stopPropagation()"
+          (click)="cerrar()"
         >
-          <header class="flex items-center justify-between gap-siaf-md px-siaf-lg pb-siaf-md pt-siaf-lg">
-            <h2 class="m-0 text-base font-bold uppercase tracking-[0.02px] text-text">{{ title }}</h2>
-            <siaf-button variant="text" size="md" icon="close" [iconOnly]="true" ariaLabel="Cerrar" (click)="cerrar()" />
-          </header>
-
-          <div class="flex items-center gap-siaf-md px-siaf-lg">
-            <siaf-input class="block w-full" label="Buscar" trailingIcon="search" [value]="busqueda()" (valueChange)="onBuscar($any($event))" />
-            <siaf-button variant="secondary" size="md" icon="filter_list" [iconOnly]="true" ariaLabel="Filtros" />
+          <aside
+            class="flex h-screen w-full flex-col overflow-hidden bg-surface shadow-siaf-lg lg:rounded-l-siaf-md"
+            [siafFoco]="open"
+            (siafFocoEscape)="cerrar()"
+            (click)="$event.stopPropagation()"
+          >
+            <ng-container [ngTemplateOutlet]="cuerpo" />
+          </aside>
+        </section>
+      }
+    } @else {
+      @if (open) {
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-[color:rgba(0,0,0,0.5)] p-siaf-md" (click)="cerrar()">
+          <div
+            class="flex max-h-[calc(100vh-48px)] w-full max-w-[1140px] flex-col rounded-siaf-md bg-surface shadow-siaf-lg"
+            role="dialog"
+            aria-modal="true"
+            [attr.aria-label]="title"
+            siafFoco
+            (siafFocoEscape)="cerrar()"
+            (click)="$event.stopPropagation()"
+          >
+            <ng-container [ngTemplateOutlet]="cuerpo" />
           </div>
+        </div>
+      }
+    }
 
-          <div class="min-h-0 flex-1 overflow-auto px-siaf-lg pt-siaf-md">
-            <table class="w-full border-collapse text-sm">
-              <thead>
-                <tr class="bg-[var(--sys-color-bg-surfaces-surface-low)] text-[11px] font-bold uppercase tracking-[0.5px] text-text-muted">
-                  <th class="w-12 px-siaf-md py-siaf-sm">
-                    @if (multiple) {
-                      <input type="checkbox" class="size-5" [checked]="todasMarcadas()" (change)="alternarTodas($any($event.target).checked)" siafTooltip="Seleccionar todo" aria-label="Seleccionar todo" />
-                    }
-                  </th>
-                  @for (col of columns; track col.key) {
-                    <th class="px-siaf-md py-siaf-sm text-left" [ngClass]="col.widthClass">{{ col.label }}</th>
-                  }
-                </tr>
-              </thead>
-              <tbody>
-                @for (fila of filasPagina(); track fila.id) {
-                  <tr
-                    class="cursor-pointer border-b border-[var(--sys-color-divider-default)] transition hover:bg-[var(--sys-color-bg-states-light-hover)]"
-                    [class.bg-[var(--sys-color-bg-states-light-selected)]]="estaSeleccionada(fila.id)"
-                    (click)="alternar(fila.id)"
-                  >
-                    <td class="px-siaf-md py-siaf-sm">
-                      @if (multiple) {
-                        <div class="flex items-center gap-siaf-sm">
-                          <input type="checkbox" class="size-5" [checked]="estaSeleccionada(fila.id)" (change)="alternar(fila.id)" (click)="$event.stopPropagation()" [attr.aria-label]="'Seleccionar ' + fila[columns[0].key]" />
-                          @if (mostrarMarcador) {
-                            <siaf-icon name="segment" [size]="20" class="text-[var(--sys-color-text-neutral-medium)]" aria-hidden="true" />
-                          }
-                        </div>
-                      } @else {
-                        <div class="flex items-center gap-siaf-sm">
-                          <input type="radio" name="catalog-selection" [checked]="estaSeleccionada(fila.id)" (change)="alternar(fila.id)" (click)="$event.stopPropagation()" [attr.aria-label]="'Seleccionar ' + fila[columns[0].key]" />
-                          @if (mostrarMarcador) {
-                            <siaf-icon name="segment" [size]="20" class="text-[var(--sys-color-text-neutral-medium)]" aria-hidden="true" />
-                          }
-                        </div>
-                      }
-                    </td>
-                    @for (col of columns; track col.key) {
-                      <td class="px-siaf-md py-siaf-sm uppercase text-text" [ngClass]="col.widthClass">{{ fila[col.key] }}</td>
-                    }
-                  </tr>
-                } @empty {
-                  <tr><td [attr.colspan]="columns.length + 1" class="px-siaf-md py-siaf-lg text-center text-[var(--sys-color-text-neutral-medium)]">No se encontraron resultados.</td></tr>
+    <ng-template #cuerpo>
+      <header class="flex items-center justify-between gap-siaf-md px-siaf-lg pb-siaf-md pt-siaf-lg">
+        <h2 class="m-0 text-base font-bold uppercase tracking-[0.02px] text-text">{{ title }}</h2>
+        <siaf-button variant="text" size="md" icon="close" [iconOnly]="true" ariaLabel="Cerrar" (click)="cerrar()" />
+      </header>
+
+      <div class="flex items-center gap-siaf-md px-siaf-lg">
+        <siaf-input class="block w-full" label="Buscar" trailingIcon="search" [value]="busqueda()" (valueChange)="onBuscar($any($event))" />
+        <siaf-button variant="secondary" size="md" icon="filter_list" [iconOnly]="true" ariaLabel="Filtros" />
+      </div>
+
+      <div class="min-h-0 flex-1 overflow-auto px-siaf-lg pt-siaf-md">
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr class="bg-[var(--sys-color-bg-surfaces-surface-low)] text-[11px] font-bold uppercase tracking-[0.5px] text-text-muted">
+              <th class="w-12 px-siaf-md py-siaf-sm">
+                @if (multiple) {
+                  <input type="checkbox" class="size-5" [checked]="todasMarcadas()" (change)="alternarTodas($any($event.target).checked)" siafTooltip="Seleccionar todo" aria-label="Seleccionar todo" />
                 }
-              </tbody>
-            </table>
-          </div>
+              </th>
+              @for (col of columns; track col.key) {
+                <th class="px-siaf-md py-siaf-sm text-left" [ngClass]="col.widthClass">{{ col.label }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of filasPagina(); track fila.id) {
+              <tr
+                class="cursor-pointer border-b border-[var(--sys-color-divider-default)] transition hover:bg-[var(--sys-color-bg-states-light-hover)]"
+                [class.bg-[var(--sys-color-bg-states-light-selected)]]="estaSeleccionada(fila.id)"
+                (click)="alternar(fila.id)"
+              >
+                <td class="px-siaf-md py-siaf-sm">
+                  @if (multiple) {
+                    <div class="flex items-center gap-siaf-sm">
+                      <input type="checkbox" class="size-5" [checked]="estaSeleccionada(fila.id)" (change)="alternar(fila.id)" (click)="$event.stopPropagation()" [attr.aria-label]="'Seleccionar ' + fila[columns[0].key]" />
+                      @if (mostrarMarcador) {
+                        <siaf-icon name="segment" [size]="20" class="text-[var(--sys-color-text-neutral-medium)]" aria-hidden="true" />
+                      }
+                    </div>
+                  } @else {
+                    <div class="flex items-center gap-siaf-sm">
+                      <input type="radio" name="catalog-selection" [checked]="estaSeleccionada(fila.id)" (change)="alternar(fila.id)" (click)="$event.stopPropagation()" [attr.aria-label]="'Seleccionar ' + fila[columns[0].key]" />
+                      @if (mostrarMarcador) {
+                        <siaf-icon name="segment" [size]="20" class="text-[var(--sys-color-text-neutral-medium)]" aria-hidden="true" />
+                      }
+                    </div>
+                  }
+                </td>
+                @for (col of columns; track col.key) {
+                  <td class="px-siaf-md py-siaf-sm uppercase text-text" [ngClass]="col.widthClass">{{ fila[col.key] }}</td>
+                }
+              </tr>
+            } @empty {
+              <tr><td [attr.colspan]="columns.length + 1" class="px-siaf-md py-siaf-lg text-center text-[var(--sys-color-text-neutral-medium)]">No se encontraron resultados.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
 
-          <div class="flex items-center justify-between gap-siaf-lg px-siaf-lg py-siaf-md text-sm text-[var(--sys-color-text-neutral-medium)]">
-            <span>Filas por página: {{ pageSize }}</span>
-            <div class="flex items-center gap-siaf-lg">
-              <span>{{ rangoTexto() }}</span>
-              <div class="flex items-center gap-siaf-xs">
-                <siaf-button variant="text" size="sm" icon="chevron_left" [iconOnly]="true" ariaLabel="Página anterior" [disabled]="pagina() === 1" (click)="anterior()" />
-                <siaf-button variant="text" size="sm" icon="chevron_right" [iconOnly]="true" ariaLabel="Página siguiente" [disabled]="pagina() >= totalPaginas()" (click)="siguiente()" />
-              </div>
-            </div>
+      <div class="flex items-center justify-between gap-siaf-lg px-siaf-lg py-siaf-md text-sm text-[var(--sys-color-text-neutral-medium)]">
+        <span>Filas por página: {{ pageSize }}</span>
+        <div class="flex items-center gap-siaf-lg">
+          <span>{{ rangoTexto() }}</span>
+          <div class="flex items-center gap-siaf-xs">
+            <siaf-button variant="text" size="sm" icon="chevron_left" [iconOnly]="true" ariaLabel="Página anterior" [disabled]="pagina() === 1" (click)="anterior()" />
+            <siaf-button variant="text" size="sm" icon="chevron_right" [iconOnly]="true" ariaLabel="Página siguiente" [disabled]="pagina() >= totalPaginas()" (click)="siguiente()" />
           </div>
-
-          <footer class="flex items-center justify-end gap-siaf-sm border-t border-[var(--sys-color-divider-default)] px-siaf-lg py-siaf-md">
-            <siaf-button variant="secondary" size="md" (click)="cerrar()">Cancelar</siaf-button>
-            <siaf-button variant="accent" size="md" [disabled]="!haySeleccion()" (click)="aceptar()">Aceptar</siaf-button>
-          </footer>
         </div>
       </div>
-    }
+
+      <footer class="flex items-center justify-end gap-siaf-sm border-t border-[var(--sys-color-divider-default)] px-siaf-lg py-siaf-md">
+        <siaf-button variant="secondary" size="md" (click)="cerrar()">Cancelar</siaf-button>
+        <siaf-button variant="accent" size="md" [disabled]="!haySeleccion()" (click)="aceptar()">Aceptar</siaf-button>
+      </footer>
+    </ng-template>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CatalogSelectionModalComponent {
+export class CatalogSelectionModalComponent implements OnChanges {
+  /** `dialog` (centrado) o `panel` (lateral, entra de derecha a izquierda). */
+  @Input() variant: 'dialog' | 'panel' = 'dialog';
+
+  /** Render animado del panel lateral (entrada/salida por la derecha, 300ms). Solo se usa con `variant="panel"`. */
+  readonly anim = new SidePanelAnimacion();
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if ('open' in changes) this.anim.actualizar(this.open);
+  }
+
   @Input() open = false;
   @Input() title = 'Seleccionar';
   @Input() columns: CatalogColumn[] = [];
