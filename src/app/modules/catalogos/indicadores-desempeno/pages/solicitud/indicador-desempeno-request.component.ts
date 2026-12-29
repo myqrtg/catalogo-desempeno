@@ -350,8 +350,9 @@ interface IndicadorRegistrado extends IndicadorDetalleResumen {
             <siaf-indicador-desempeno-detalle [prefillResumen]="registroEnEdicion()" (habilitadoChange)="detalleHabilitado.set($event)" (saved)="onRegistroGuardado($event)" (vigenciaInvalida)="alertaAE27.set(true)" (canceled)="cancelarForm()" />
           } @else if (registros().length) {
             <div class="flex flex-col gap-siaf-md">
-              <!-- Sin casilla de «seleccionar todos»: con un solo indicador por Solicitud no tiene uso (obs. N° 46). -->
+              <!-- Casilla «seleccionar todos» primero, luego las acciones de la selección (Figma CT39). -->
               <div class="flex min-h-[40px] items-center gap-siaf-sm">
+                <input type="checkbox" class="size-5" [checked]="todosSeleccionados()" (change)="alternarTodos($any($event.target).checked)" aria-label="Seleccionar todos los registros" />
                 @if (seleccionados().size > 0) {
                   <siaf-button variant="text" size="md" icon="edit" [iconOnly]="true" ariaLabel="Editar" siafTooltip="Editar" (click)="editarSeleccionado()" />
                   <siaf-button variant="text" size="md" icon="delete" [iconOnly]="true" ariaLabel="Eliminar" siafTooltip="Eliminar" (click)="modalEliminar.set(true)" />
