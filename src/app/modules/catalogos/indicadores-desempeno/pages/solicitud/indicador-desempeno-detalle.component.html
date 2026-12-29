@@ -117,7 +117,8 @@
       >
         <siaf-icon [name]="estaAbierta('definicion') ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Definición del indicador</h3>
-        <siaf-status-tag appearance="soft" tone="default" icon="pending" size="small">Pendiente</siaf-status-tag>
+        @let tagDefinicion = etiquetaSeccion(estadoDefinicion());
+        <siaf-status-tag appearance="soft" [tone]="tagDefinicion.tone" [icon]="tagDefinicion.icon" size="small">{{ tagDefinicion.texto }}</siaf-status-tag>
       </button>
       @if (estaAbierta('definicion')) {
         <div class="flex flex-col gap-siaf-md border-t border-[var(--sys-color-divider-default)] p-siaf-md">
@@ -144,7 +145,8 @@
       >
         <siaf-icon [name]="estaAbierta('consideraciones') ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Consideraciones técnicas</h3>
-        <siaf-status-tag appearance="soft" tone="default" icon="pending" size="small">Pendiente</siaf-status-tag>
+        @let tagConsideraciones = etiquetaSeccion(estadoConsideraciones());
+        <siaf-status-tag appearance="soft" [tone]="tagConsideraciones.tone" [icon]="tagConsideraciones.icon" size="small">{{ tagConsideraciones.texto }}</siaf-status-tag>
       </button>
       @if (estaAbierta('consideraciones')) {
         <div class="flex flex-col gap-siaf-md border-t border-[var(--sys-color-divider-default)] p-siaf-md">
@@ -165,7 +167,8 @@
       >
         <siaf-icon [name]="estaAbierta('cobertura') ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Cobertura y desagregación geográfica</h3>
-        <siaf-status-tag appearance="soft" tone="default" icon="pending" size="small">Pendiente</siaf-status-tag>
+        @let tagCobertura = etiquetaSeccion(estadoCobertura());
+        <siaf-status-tag appearance="soft" [tone]="tagCobertura.tone" [icon]="tagCobertura.icon" size="small">{{ tagCobertura.texto }}</siaf-status-tag>
       </button>
       @if (estaAbierta('cobertura')) {
         <div class="flex flex-col gap-siaf-md border-t border-[var(--sys-color-divider-default)] p-siaf-md">
@@ -204,7 +207,8 @@
       >
         <siaf-icon [name]="estaAbierta('sintaxis') ? 'expand_less' : 'expand_more'" [size]="24" />
         <h3 class="m-0 min-w-0 flex-1 text-sm font-bold text-text">Sintaxis</h3>
-        <siaf-status-tag appearance="soft" tone="default" icon="pending" size="small">Pendiente</siaf-status-tag>
+        @let tagSintaxis = etiquetaSeccion(estadoSintaxis());
+        <siaf-status-tag appearance="soft" [tone]="tagSintaxis.tone" [icon]="tagSintaxis.icon" size="small">{{ tagSintaxis.texto }}</siaf-status-tag>
       </button>
       @if (estaAbierta('sintaxis')) {
         <div class="flex flex-col gap-siaf-lg border-t border-[var(--sys-color-divider-default)] p-siaf-md">

@@ -8,7 +8,7 @@ import { ModalComponent } from '../../../../../shared/ui/modal/modal.component';
 import { UploadSideNavComponent } from '../../../../../shared/ui/upload-side-nav/upload-side-nav.component';
 import { UploadedFileCardComponent, UploadedFileInfo } from '../../../../../shared/ui/uploaded-file-card/uploaded-file-card.component';
 import { TooltipDirective } from '../../../../../shared/ui/tooltip/tooltip.directive';
-import { StatusTagComponent } from '../../../../../shared/ui/status-tag/status-tag.component';
+import { StatusTagComponent, StatusTagTone } from '../../../../../shared/ui/status-tag/status-tag.component';
 import { CatalogColumn, CatalogRow, CatalogSelectionModalComponent } from './catalog-selection-modal.component';
 import { TextAutocompleteComponent } from './text-autocomplete.component';
 import { INDICADORES_DEMO, IndicadorDemo } from './indicadores-demo';
@@ -673,6 +673,15 @@ export class IndicadorDesempenoDetalleComponent {
    */
   readonly estadoVigenciaSeccion = computed(() =>
     (this.lleno(this.programacion()) || this.lleno(this.gestion())) ? 'proceso' : 'pendiente');
+
+  /**
+   * Props de la etiqueta de estado que va en la cabecera de cada plegable: «Completado» (verde, con `check_circle`)
+   * cuando la sección tiene todos sus campos; «Pendiente» (neutra, con `pending`) mientras falte alguno.
+   */
+  etiquetaSeccion(estado: 'pendiente' | 'proceso' | 'completa'): { tone: StatusTagTone; icon: string; texto: string } {
+    if (estado === 'completa') return { tone: 'success', icon: 'check_circle', texto: 'Completado' };
+    return { tone: 'default', icon: 'pending', texto: 'Pendiente' };
+  }
 
   // ── Aceptar ───────────────────────────────────────────────────────
   /**
