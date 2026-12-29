@@ -676,10 +676,12 @@ export class IndicadorDesempenoDetalleComponent {
 
   /**
    * Props de la etiqueta de estado que va en la cabecera de cada plegable: «Completado» (verde, con `check_circle`)
-   * cuando la sección tiene todos sus campos; «Pendiente» (neutra, con `pending`) mientras falte alguno.
+   * cuando la sección tiene todos sus campos; «En proceso» (azul, con `change_circle`) cuando tiene algunos; y
+   * «Pendiente» (neutra, con `pending`) cuando no tiene ninguno.
    */
   etiquetaSeccion(estado: 'pendiente' | 'proceso' | 'completa'): { tone: StatusTagTone; icon: string; texto: string } {
     if (estado === 'completa') return { tone: 'success', icon: 'check_circle', texto: 'Completado' };
+    if (estado === 'proceso') return { tone: 'info', icon: 'change_circle', texto: 'En proceso' };
     return { tone: 'default', icon: 'pending', texto: 'Pendiente' };
   }
 
