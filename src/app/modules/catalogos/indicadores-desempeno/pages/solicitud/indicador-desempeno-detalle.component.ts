@@ -498,13 +498,17 @@ export class IndicadorDesempenoDetalleComponent {
   }
 
   // ── Desagregación geográfica: Área y Periodicidad comunes + varios ámbitos (modal). ──
-  readonly desagArea = signal('');
+  readonly desagArea = signal<string[]>([]);
   readonly desagPeriodicidad = signal('');
   readonly desagAmbitos = signal<string[]>([]);
-  /** Una fila por ámbito elegido, con el área y periodicidad comunes (formato que consume la tabla/resumen). */
-  readonly desagregaciones = computed<FilaDesagregacion[]>(() =>
-    this.desagAmbitos().map((ambito) => ({ ambito, area: this.desagArea(), periodicidad: this.desagPeriodicidad() })),
-  );
+  /** Una fila por combinación ámbito × área, con la periodicidad común (formato que consume la tabla/resumen). */
+  readonly desagregaciones = computed<FilaDesagregacion[]>(() => {
+    const periodicidad = this.desagPeriodicidad();
+    const areas = this.desagArea();
+    return this.desagAmbitos().flatMap((ambito) =>
+      (areas.length ? areas : ['']).map((area) => ({ ambito, area, periodicidad })),
+    );
+  });
 
   // ── Tablas dinámicas ──────────────────────────────────────────────
   readonly variables = signal<FilaVariable[]>([{ variable: '', descripcion: '', fuente: '', tipoVariable: '' }]);
@@ -659,8 +663,11 @@ export class IndicadorDesempenoDetalleComponent {
     return this.estadoSeccion(campos.filter((c) => this.lleno(c)).length, 3);
   });
   readonly estadoCobertura = computed(() => {
-    const campos = [this.alcanceGeografico(), this.nivelResponsable(), this.desagArea()];
-    const lleno = campos.filter((c) => this.lleno(c)).length + (this.desagAmbitos().length ? 1 : 0);
+    const campos = [this.alcanceGeografico(), this.nivelResponsable()];
+    const lleno =
+      campos.filter((c) => this.lleno(c)).length +
+      (this.desagAmbitos().length ? 1 : 0) +
+      (this.desagArea().length ? 1 : 0);
     return this.estadoSeccion(lleno, 4);
   });
   readonly estadoSintaxis = computed(() => {
@@ -904,7 +911,7 @@ export class IndicadorDesempenoDetalleComponent {
     this.estadoVigencia.set(ind.estado);
     this.fechaDesde.set(ind.fechaDesde || '--/--/----');
     this.fechaHasta.set(ind.fechaHasta || '--/--/----');
-    this.desagArea.set(ind.desagregaciones[0]?.area ?? '');
+    this.desagArea.set([...new Set(ind.desagregaciones.map((d) => d.area).filter(Boolean))]);
     this.desagPeriodicidad.set(ind.desagregaciones[0]?.periodicidad ?? '');
     this.desagAmbitos.set([...new Set(ind.desagregaciones.map((d) => d.ambito).filter(Boolean))]);
     this.variables.set(ind.variables.length ? ind.variables.map((v) => ({ ...v })) : [{ variable: '', descripcion: '', fuente: '', tipoVariable: '' }]);
@@ -949,7 +956,7 @@ export class IndicadorDesempenoDetalleComponent {
     this.estadoVigencia.set(r.estado === 'Sí' ? 'SI' : r.estado === 'No' ? 'NO' : r.estado);
     this.fechaDesde.set(r.fechaDesde || '--/--/----');
     this.fechaHasta.set(r.fechaHasta || '--/--/----');
-    this.desagArea.set(r.desagregaciones[0]?.area ?? '');
+    this.desagArea.set([...new Set(r.desagregaciones.map((d) => d.area).filter(Boolean))]);
     this.desagPeriodicidad.set(r.desagregaciones[0]?.periodicidad ?? '');
     this.desagAmbitos.set([...new Set(r.desagregaciones.map((d) => d.ambito).filter(Boolean))]);
     this.variables.set(r.variables.length ? r.variables.map((v) => ({ ...v })) : [{ variable: '', descripcion: '', fuente: '', tipoVariable: '' }]);

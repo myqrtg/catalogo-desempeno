@@ -245,7 +245,15 @@ import { IndicadorDetalleResumen } from './indicador-desempeno-detalle.component
                   </div>
                   <div class="flex flex-col gap-siaf-xxs">
                     <span class="text-xs text-text-muted">Área geográfica</span>
-                    <span class="text-sm uppercase text-text">{{ v(areaGeografica) }}</span>
+                    @if (areas.length) {
+                      <div class="flex flex-wrap gap-siaf-xs">
+                        @for (area of areas; track area) {
+                          <span class="inline-flex items-center rounded-siaf-md border border-[var(--sys-color-border-states-enabled)] px-siaf-xs py-0 text-sm uppercase text-text">{{ area }}</span>
+                        }
+                      </div>
+                    } @else {
+                      <span class="text-sm text-text-muted">--</span>
+                    }
                   </div>
                 </div>
               </div>
@@ -451,8 +459,8 @@ export class IndicadorDesempenoDetalleVistaComponent {
     return [...new Set((this.indicador.desagregaciones ?? []).map((d) => d.ambito).filter(Boolean))];
   }
 
-  /** Área geográfica de la desagregación (la primera con valor). */
-  get areaGeografica(): string {
-    return (this.indicador.desagregaciones ?? []).find((d) => d.area)?.area ?? '';
+  /** Áreas geográficas distintas de la desagregación, para pintarlas como etiquetas (chips). */
+  get areas(): string[] {
+    return [...new Set((this.indicador.desagregaciones ?? []).map((d) => d.area).filter(Boolean))];
   }
 }

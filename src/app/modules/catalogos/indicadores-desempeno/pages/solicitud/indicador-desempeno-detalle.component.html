@@ -191,7 +191,20 @@
               (valueChange)="desagAmbitos.set($any($event))"
             />
 
-            <siaf-input label="Área geográfica" type="select" placeholder="Seleccione" [uppercase]="true" [required]="true" [disabled]="bloqueado('desagregacion')" [options]="opcArea" [value]="desagArea()" (valueChange)="desagArea.set($any($event))" />
+            <!-- Área geográfica: desplegable multi-selección con casillas y «Seleccionar todo» -->
+            <siaf-input
+              label="Área geográfica"
+              type="select-multiple"
+              placeholder="Seleccionar opción..."
+              selectAllLabel="Seleccionar todo"
+              [chipsSummary]="true"
+              [uppercase]="true"
+              [required]="true"
+              [disabled]="bloqueado('desagregacion')"
+              [options]="opcArea"
+              [value]="desagArea()"
+              (valueChange)="desagArea.set($any($event))"
+            />
           </div>
         </div>
       }
