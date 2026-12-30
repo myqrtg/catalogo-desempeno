@@ -360,7 +360,7 @@ export class IndicadorDesempenoDetalleComponent {
     { key: 'nombre', label: 'Nombre indicador de desempeño no vigente' },
   ];
   readonly filasIndicadorReemplaza: CatalogRow[] = [
-    { id: '40', codigo: '40', nombre: 'Cobertura de parto institucional' },
+    { id: '0040', codigo: '0040', nombre: 'Cobertura de parto institucional' },
     { id: '4499', codigo: '4499', nombre: 'Porcentaje de personas con diabetes mellitus que son diagnosticadas con retinopatía diabética.' },
     { id: '1148', codigo: '1148', nombre: 'Porcentaje de agentes de la pesca artesanal formalizados.' },
     { id: '1306', codigo: '1306', nombre: 'Recaudación por acciones de fiscalización aduanera.' },
