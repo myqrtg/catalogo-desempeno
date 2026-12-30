@@ -10,6 +10,7 @@ import { DetailHistoryTabsComponent } from '../../../../../shared/components/det
 import { AlertComponent } from '../../../../../shared/ui/alert/alert.component';
 import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
 import { DocumentSummaryCardComponent } from '../../../../../shared/ui/document-summary-card/document-summary-card.component';
+import { PaginationComponent } from '../../../../../shared/components/pagination/pagination.component';
 import { FlowStatus } from '../../../../../shared/ui/flow-status-tag/flow-status-tag.component';
 import { IconComponent } from '../../../../../shared/ui/icon/icon.component';
 import { ModalComponent } from '../../../../../shared/ui/modal/modal.component';
@@ -41,6 +42,7 @@ interface IndicadorRegistrado extends IndicadorDetalleResumen {
     SolicitudePageLayoutComponent,
     SolicitudeInfoCardComponent,
     SolicitudeFormCardComponent,
+    PaginationComponent,
     ActionTrackerComponent,
     DetailHistoryTabsComponent,
     DocumentSummaryCardComponent,
@@ -147,10 +149,15 @@ interface IndicadorRegistrado extends IndicadorDetalleResumen {
                 </tbody>
               </table>
             </div>
-            <div class="flex items-center justify-between gap-siaf-lg text-sm text-[var(--sys-color-text-neutral-medium)]">
-              <span>Filas por página: 25</span>
-              <span>1-{{ registros().length }} de {{ registros().length }}</span>
-            </div>
+            <siaf-pagination
+              position="Bottom"
+              [rowPage]="true"
+              [rowsPerPage]="25"
+              [page]="1"
+              [totalPages]="1"
+              [pageSize]="registros().length"
+              [totalItems]="registros().length"
+            />
           </siaf-solicitude-form-card>
 
           @if (observadoAp()) {
@@ -237,10 +244,15 @@ interface IndicadorRegistrado extends IndicadorDetalleResumen {
                 </tbody>
               </table>
             </div>
-            <div class="flex items-center justify-between gap-siaf-lg text-sm text-[var(--sys-color-text-neutral-medium)]">
-              <span>Filas por página: 25</span>
-              <span>1-{{ registros().length }} de {{ registros().length }}</span>
-            </div>
+            <siaf-pagination
+              position="Bottom"
+              [rowPage]="true"
+              [rowsPerPage]="25"
+              [page]="1"
+              [totalPages]="1"
+              [pageSize]="registros().length"
+              [totalItems]="registros().length"
+            />
           </siaf-solicitude-form-card>
 
           <siaf-detail-history-tabs [comentario]="comentarioObservacion" [entries]="historialObservacion" />
@@ -321,10 +333,15 @@ interface IndicadorRegistrado extends IndicadorDetalleResumen {
                     </table>
                   </div>
 
-                  <div class="flex items-center justify-between gap-siaf-lg text-sm text-[var(--sys-color-text-neutral-medium)]">
-                    <span>Filas por página: {{ indicadoresModificar().length }}</span>
-                    <span>1-{{ indicadoresModificarFiltrados().length }} de {{ indicadoresModificarFiltrados().length }}</span>
-                  </div>
+                  <siaf-pagination
+                    position="Bottom"
+                    [rowPage]="true"
+                    [rowsPerPage]="25"
+                    [page]="1"
+                    [totalPages]="1"
+                    [pageSize]="indicadoresModificarFiltrados().length"
+                    [totalItems]="indicadoresModificarFiltrados().length"
+                  />
                 </div>
               } @else {
                 <div class="flex min-h-[49px] items-center rounded-siaf-md bg-[var(--sys-color-bg-surfaces-surface-low)] px-siaf-md py-siaf-sm">
@@ -412,10 +429,15 @@ interface IndicadorRegistrado extends IndicadorDetalleResumen {
                 </table>
               </div>
 
-              <div class="flex items-center justify-end gap-siaf-lg text-sm text-[var(--sys-color-text-neutral-medium)]">
-                <span>Filas por página: 25</span>
-                <span>1-{{ registros().length }} de {{ registros().length }}</span>
-              </div>
+              <siaf-pagination
+                position="Bottom"
+                [rowPage]="true"
+                [rowsPerPage]="25"
+                [page]="1"
+                [totalPages]="1"
+                [pageSize]="registros().length"
+                [totalItems]="registros().length"
+              />
             </div>
           } @else {
             <div class="flex min-h-[49px] items-center rounded-siaf-md bg-[var(--sys-color-bg-surfaces-surface-low)] px-siaf-md py-siaf-sm">
