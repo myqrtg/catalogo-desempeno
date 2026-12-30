@@ -584,8 +584,11 @@ export class IndicadorDesempenoDetalleComponent {
     '15 LIMA', '16 LORETO', '17 MADRE DE DIOS', '18 MOQUEGUA', '19 PASCO', '20 PIURA', '21 PUNO',
     '22 SAN MARTIN', '23 TACNA', '24 TUMBES', '25 UCAYALI', '64 LIMA PROVINCIA',
   ];
-  /** Opciones del desplegable multi-selección (checkbox) de ámbito geográfico. */
-  readonly opcAmbito = this.ambitosGeograficos.map((a) => ({ value: a, label: a }));
+  /** Opciones del desplegable multi-selección (checkbox) de ámbito geográfico.
+   *  Con Alcance «Nacional» solo se admite «65 PERU» como opción seleccionable. */
+  readonly opcAmbito = computed(() =>
+    (this.alcanceGeografico() === 'Nacional' ? ['65 PERU'] : this.ambitosGeograficos).map((a) => ({ value: a, label: a })),
+  );
   readonly opcArea = ['1 TOTAL', '2 URBANO', '3 RURAL'].map((v) => ({ value: v, label: v }));
   readonly opcPeriodicidadTabla = ['Anual', 'Semestral', 'Trimestral'].map((v) => ({ value: v, label: v }));
   // Indicadores de ejemplo del programa elegido (del Excel del taller); si no hay programa, todos.

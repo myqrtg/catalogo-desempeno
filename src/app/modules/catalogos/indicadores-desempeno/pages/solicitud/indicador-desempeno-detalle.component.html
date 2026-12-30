@@ -186,7 +186,7 @@
               [uppercase]="true"
               [required]="true"
               [disabled]="bloqueado('desagregacion')"
-              [options]="opcAmbito"
+              [options]="opcAmbito()"
               [value]="desagAmbitos()"
               (valueChange)="desagAmbitos.set($any($event))"
             />
